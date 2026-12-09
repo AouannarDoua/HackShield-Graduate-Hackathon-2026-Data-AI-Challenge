@@ -20,3 +20,9 @@ data/fraud/
 .venv/
 venv/
 .ipynb_checkpoints/
+
+# YOLO training outputs
+runs/
+
+# Model weights
+*.pt
