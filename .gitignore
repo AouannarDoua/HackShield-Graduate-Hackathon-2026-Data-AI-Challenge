@@ -11,3 +11,12 @@ participants-github.csv
 invite-results-*.csv
 HackShield-2026-Data-AI-participants.xlsx
 participants-email-list*.txt
+
+# Local datasets
+data/vehide/*
+!data/vehide/README.md
+data/fraud/
+# Python virtual environment
+.venv/
+venv/
+.ipynb_checkpoints/
