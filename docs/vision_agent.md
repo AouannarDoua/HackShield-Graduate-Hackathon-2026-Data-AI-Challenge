@@ -28,7 +28,7 @@ ou variable d'environnement `VERICLAIM_VISION_WEIGHTS`, ou option `--weights`.
 | Situation | `attributes.status` | Erreur (ARCHITECTURE.md) | Confiance | Appel au modele |
 | --- | --- | --- | ---: | --- |
 | Dommages detectes | `analyzed` | - | meilleure detection | oui |
-| Aucune detection au-dessus de 0.25 | `no_damage_detected` | - | 0.5 | oui |
+| Aucune detection au-dessus de 0.29 | `no_damage_detected` | - | 0.5 | oui |
 | Fichier absent | `missing` | `invalid_input` | 1.0 | non |
 | Format non supporte | `unsupported_format` | `invalid_input` | 1.0 | non |
 | Image illisible ou JPEG tronque (decodage complet) | `low_quality` | `low_quality` | 1.0 | non |
@@ -46,6 +46,18 @@ ou variable d'environnement `VERICLAIM_VISION_WEIGHTS`, ou option `--weights`.
   pas la gravite reelle ni le cout.
 - Le modele ne connait pas la piece du vehicule : la zone touchee doit venir du formulaire ou du devis.
 
+## Seuil de confiance et fusion des detections
+
+- **Seuil 0.29** : valeur qui maximise le F1 boite toutes classes (0.54) sur la validation VehiDE
+  (`BoxF1_curve.png` du run `yolo26s_seg_640`). Les classes faciles ont un optimum plus haut (vitre brisee
+  vers 0.45) et les classes difficiles plus bas (bosse, rayure, fissure vers 0.2) : un seuil unique est un
+  compromis. Ce seuil est choisi sur la validation, qui sert aussi a mesurer : leger biais optimiste.
+- **Fusion des chevauchements** : deux detections dont les boites se recouvrent a plus de 70 % (IoU) sont
+  considerees comme le meme dommage, quelle que soit leur classe. La plus confiante est gardee ; l'autre
+  classe est listee dans `alternatives` et citee dans la phrase de la preuve
+  (ex. "dechirure/fissure (0.51, ou perforation 0.26)"). `n_raw_detections` garde le nombre avant fusion et
+  `ambiguous_class_regions` compte les zones ou le modele hesite. La surface n'est plus comptee deux fois.
+
 ## Images SVG du depot
 
 Les images de `data/sample-claim/` sont des dessins vectoriels. Le modele, entraine sur des photos, n'est pas
@@ -61,6 +73,7 @@ et le nom du fichier source. Les identifiants suivent `ev-image-<nom-du-fichier>
 
 ## Tests
 
-`python -m pytest tests/test_vision_agent.py -q` : 10 tests, sans VehiDE ni GPU (faux detecteur).
+`python -m pytest tests/test_vision_agent.py -q` : 12 tests, sans VehiDE ni GPU (faux detecteur).
 Ils couvrent les detections, l'absence de detection, fichier absent, JPEG tronque, image trop petite,
-format non supporte, modele indisponible, plantage du modele, SVG officiels et unicite des identifiants.
+format non supporte, modele indisponible, plantage du modele, SVG officiels, unicite des identifiants
+et fusion des zones detectees sous deux classes.

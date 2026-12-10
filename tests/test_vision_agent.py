@@ -136,3 +136,25 @@ def test_synthetic_dataset_refs_and_unique_ids(tmp_path, photo):
     res = VisionAgent(detector=FakeDetector()).analyze("CLM-T", [str(photo), str(same_name)])
     ids = [e["evidence_id"] for e in res.evidences]
     assert len(set(ids)) == 2 and ids[1].endswith("-2")
+
+
+def test_same_zone_with_two_classes_is_merged_and_hesitation_kept(photo):
+    # cas reel observe : dechirure 0.51 et perforation 0.26 sur presque la meme boite
+    dets = [Detection("thung", 0.26, (0.5516, 0.4675, 0.7086, 0.6354), 0.0066),
+            Detection("rach", 0.51, (0.5506, 0.4690, 0.7061, 0.6358), 0.0071),
+            Detection("tray_son", 0.64, (0.46, 0.03, 0.73, 0.16), 0.024)]
+    ev = VisionAgent(detector=FakeDetector(dets)).analyze("CLM-T", [str(photo)]).evidences[0]
+    assert_valid(ev)
+    a = ev["attributes"]
+    assert a["n_raw_detections"] == 3 and a["n_detections"] == 2
+    rach = next(d for d in a["detections"] if d["class"] == "rach")
+    assert rach["alternatives"] == [{"class": "thung", "class_fr": "perforation", "confidence": 0.26}]
+    assert a["ambiguous_class_regions"] == 1
+    assert "ou perforation 0.26" in ev["claim"]
+    assert a["total_area_ratio"] == round(0.024 + 0.0071, 4)   # la zone n'est comptee qu'une fois
+
+
+def test_distinct_zones_are_not_merged():
+    from src.agents.vision_agent import merge_overlapping
+    dets = [Detection("rach", 0.5, (0.0, 0.0, 0.2, 0.2), None), Detection("thung", 0.4, (0.5, 0.5, 0.7, 0.7), None)]
+    assert len(merge_overlapping(dets)) == 2

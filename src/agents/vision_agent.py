@@ -39,7 +39,8 @@ DEFAULT_WEIGHTS = REPO_ROOT / "runs" / "segment" / "vehide" / "yolo26s_seg_640" 
 
 RASTER_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 MIN_SIDE_PX = 320               # en dessous, l'image est jugee inexploitable (entrainement ~1224 px)
-CONF_THRESHOLD = 0.25           # seuil de confiance par detection (defaut Ultralytics)
+CONF_THRESHOLD = 0.29           # F1 boite maximal (0.54) sur la validation VehiDE, BoxF1_curve du run 640
+MERGE_IOU = 0.70                # au-dela, deux detections sont considerees comme le meme dommage
 NO_DETECTION_CONFIDENCE = 0.5   # confiance d'une preuve "aucun dommage detecte" : rappel modele ~0.48
 SVG_CONFIDENCE = 0.6            # lecture de metadonnees : fiable comme texte, faible comme preuve visuelle
 MODEL_RECALL_VAL = 0.48         # rappel boite mesure sur la validation VehiDE (docs/vision_model.md)
@@ -56,6 +57,7 @@ class Detection:
     confidence: float
     bbox_xyxyn: tuple[float, float, float, float]
     area_ratio: float | None  # aire du masque / aire de l'image
+    alternatives: list[dict] = field(default_factory=list)  # classes concurrentes sur la meme zone
 
 
 class Detector(Protocol):
@@ -103,6 +105,32 @@ class YoloDetector:
             area = polygon_area(np.asarray(poly)) if poly is not None and len(poly) else None
             detections.append(Detection(r.names[int(cls_id)], float(conf), tuple(box), area))
         return detections
+
+
+def box_iou(a: tuple, b: tuple) -> float:
+    """Recouvrement (intersection / union) de deux boites xyxy normalisees."""
+    iw = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    ih = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = iw * ih
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0.0
+
+
+def merge_overlapping(detections: list[Detection], iou: float = MERGE_IOU) -> list[Detection]:
+    """Fusionne les detections qui couvrent la meme zone (IoU > seuil), toutes classes confondues.
+
+    La plus confiante est gardee ; les autres classes sont conservees dans `alternatives`,
+    pour que l'hesitation du modele reste visible au lieu de compter deux fois le meme dommage.
+    """
+    kept: list[Detection] = []
+    for det in sorted(detections, key=lambda d: d.confidence, reverse=True):
+        twin = next((k for k in kept if box_iou(k.bbox_xyxyn, det.bbox_xyxyn) > iou), None)
+        if twin is None:
+            kept.append(Detection(det.cls_name, det.confidence, det.bbox_xyxyn, det.area_ratio, list(det.alternatives)))
+        elif det.cls_name != twin.cls_name and all(a["class"] != det.cls_name for a in twin.alternatives):
+            twin.alternatives.append({"class": det.cls_name, "class_fr": CLASS_FR.get(det.cls_name, det.cls_name),
+                                      "confidence": round(det.confidence, 3)})
+    return kept
 
 
 def slugify(text: str) -> str:
@@ -215,18 +243,22 @@ class VisionAgent:
                                    "extraction_failed", detail=self._model_error or "", image_size=[width, height])
         t0 = time.perf_counter()
         try:
-            detections = sorted(detector(path), key=lambda d: d.confidence, reverse=True)
+            raw = detector(path)
+            detections = merge_overlapping(raw)
         except Exception as exc:
             return status_evidence("model_error", f"L'analyse de l'image {name} a echoue.", "extraction_failed",
                                    detail=f"{type(exc).__name__}: {exc}", image_size=[width, height])
         inference_ms = round(1000 * (time.perf_counter() - t0), 1)
-        return self._detections_evidence(base, name, (width, height), detections,
-                                         detector.model_version, inference_ms), None
+        evidence = self._detections_evidence(base, name, (width, height), detections,
+                                             detector.model_version, inference_ms)
+        evidence["attributes"]["n_raw_detections"] = len(raw)
+        return evidence, None
 
     def _detections_evidence(self, base: dict, name: str, size: tuple[int, int], detections: list[Detection],
                              model_version: str, inference_ms: float) -> dict:
         common = {"file_name": name, "image_size": list(size), "method": "yolo26s-seg-vehide",
                   "model_prediction": True, "model_version": model_version, "conf_threshold": CONF_THRESHOLD,
+                  "merge_iou": MERGE_IOU,
                   "inference_ms": inference_ms}
         if not detections:
             return {**base, "confidence": NO_DETECTION_CONFIDENCE,
@@ -239,8 +271,11 @@ class VisionAgent:
         areas = [d.area_ratio for d in detections if d.area_ratio is not None]
         total_area = round(min(1.0, sum(areas)), 4) if areas else None
         classes = list(dict.fromkeys(d.cls_name for d in detections))
-        listed = ", ".join(f"{CLASS_FR.get(d.cls_name, d.cls_name)} ({d.confidence:.2f})"
-                           for d in detections[:5])
+        def describe(d: Detection) -> str:
+            alt = "".join(f", ou {a['class_fr']} {a['confidence']:.2f}" for a in d.alternatives)
+            return f"{CLASS_FR.get(d.cls_name, d.cls_name)} ({d.confidence:.2f}{alt})"
+
+        listed = ", ".join(describe(d) for d in detections[:5])
         return {**base, "confidence": round(detections[0].confidence, 3),
                 "claim": (f"Le modele de vision detecte {len(detections)} dommage(s) sur {name} : {listed}. "
                           f"Etendue visuelle {visual_extent(total_area)}."),
@@ -248,11 +283,13 @@ class VisionAgent:
                     **common, "status": "analyzed", "n_detections": len(detections),
                     "damage_classes": classes, "damage_classes_fr": [CLASS_FR.get(c, c) for c in classes],
                     "max_confidence": round(detections[0].confidence, 3),
+                    "ambiguous_class_regions": sum(1 for d in detections if d.alternatives),
                     "total_area_ratio": total_area, "visual_extent": visual_extent(total_area),
                     "detections": [{"class": d.cls_name, "class_fr": CLASS_FR.get(d.cls_name, d.cls_name),
                                     "confidence": round(d.confidence, 3),
                                     "bbox_xyxyn": [round(v, 4) for v in d.bbox_xyxyn],
-                                    "area_ratio": None if d.area_ratio is None else round(d.area_ratio, 4)}
+                                    "area_ratio": None if d.area_ratio is None else round(d.area_ratio, 4),
+                                    "alternatives": d.alternatives}
                                    for d in detections[:MAX_DETECTIONS_LISTED]],
                 }}
 
