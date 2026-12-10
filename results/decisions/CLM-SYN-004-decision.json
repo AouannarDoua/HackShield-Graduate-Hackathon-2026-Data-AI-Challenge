@@ -3,8 +3,13 @@
     "decision": "not_covered",
     "route": "automatic",
     "fraud_risk": "low",
-    "fraud_score": 0.05,
-    "fraud_signals": [],
+    "fraud_score": 0.078,
+    "fraud_signals": [
+        "[R1-DEVIS-AVANT-SINISTRE] Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-28). (preuves : ev-document-3c94ce92f5bb-document-date, ev-form-incident-date)",
+        "[R2-ECART-MONTANT] Montant declare 3100 EUR contre 1850.0 EUR au devis (ecart 68% > 30%). (preuves : ev-form-estimated-amount-eur, ev-document-3c94ce92f5bb-total-amount-eur)",
+        "Garantie deduite de incident_type et policy_coverages (C-02) : incident non couvert.",
+        "Garantie non applicable (ev-form-incident-type, ev-policy-policy-coverages) : incoherences consignees mais non escaladees ; score multiplie par le facteur d'enjeu 0.12."
+    ],
     "eligible_amount_eur": 0,
     "citations": [
         "ev-form-incident-type",

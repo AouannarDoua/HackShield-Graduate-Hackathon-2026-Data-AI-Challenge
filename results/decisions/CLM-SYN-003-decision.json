@@ -3,17 +3,18 @@
     "decision": "undetermined",
     "route": "fraud_review",
     "fraud_risk": "high",
-    "fraud_score": 0.85,
+    "fraud_score": 0.65,
     "fraud_signals": [
-        "Amount mismatch: 9800 vs 1850.0. Evidence: ev-form-estimated-amount-eur, ev-document-de7fe10a724d-total-amount-eur.",
-        "Repair estimate date precedes incident date: 2026-11-25 vs 2026-11-18. Evidence: ev-form-incident-date, ev-document-de7fe10a724d-document-date."
+        "[R1-DEVIS-AVANT-SINISTRE] Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-25). (preuves : ev-document-3c94ce92f5bb-document-date, ev-form-incident-date)",
+        "[R2-ECART-MONTANT] Montant declare 9800 EUR contre 1850.0 EUR au devis (ecart 430% > 30%). (preuves : ev-form-estimated-amount-eur, ev-document-3c94ce92f5bb-total-amount-eur)",
+        "Garantie deduite de incident_type et policy_coverages (C-01) : incident couvert."
     ],
     "eligible_amount_eur": null,
     "citations": [
         "ev-form-incident-date",
         "ev-form-estimated-amount-eur",
-        "ev-document-de7fe10a724d-total-amount-eur",
-        "ev-document-de7fe10a724d-document-date",
+        "ev-document-3c94ce92f5bb-total-amount-eur",
+        "ev-document-3c94ce92f5bb-document-date",
         "C-01",
         "C-04"
     ],
@@ -35,5 +36,5 @@
     },
     "confidence": 0.0,
     "needs_human_review": true,
-    "explanation": "Material contradictions were detected between the declared claim and repair evidence. A fraud review is required under clause C-04. This is not proof of fraud."
+    "explanation": "The Fraud Agent scored 0.65 (high) from cited contradictions. A review is required under clause C-04. This is not proof of fraud."
 }

@@ -29,6 +29,20 @@ Les identifiants sont libres ; les noms de champs ne le sont pas.
 
 Exemples complets : `tests/fixtures/evidence_store_CLM-SYN-00X.json`.
 
+Le format du Document Agent (`attributes = {"field": ..., "value": ...}`) est aussi accepte, avec ces
+equivalences : `estimated_amount_eur` -> montant declare, `total_amount_eur` -> montant du devis,
+`document_date` -> date du devis, `policy_effective_from/to` -> periode, `policy_coverages` -> garanties.
+Si `incident_covered` n'est pas fourni, il est deduit de `incident_type` et `policy_coverages`
+(collision -> `collision_damage`, C-01 ; panne mecanique -> exclue, C-02) et la deduction est citee dans les signaux.
+
+## Integration dans le pipeline
+
+`src/document_ai/claim_pipeline.py` appelle le Vision Agent sur les images jointes, ajoute ses preuves a
+l'EvidenceStore, puis remplit le bloc `fraud` avec `FraudAgent().fraud_block(store)`. `decide_claim` lit
+`fraud.risk_level` : `high` -> `fraud_review`, `medium` -> `human_review`, en citant les preuves des signaux.
+Sans ce bloc, les regles historiques du moteur de decision s'appliquent (repli).
+`tests/test_integration_pipeline.py` verifie les 4 cas de bout en bout.
+
 ## Regles
 
 | Regle | Condition | Poids | Justification |

@@ -35,6 +35,19 @@ AMOUNT_GAP_RATIO = 0.30
 NO_COVERAGE_STAKE_FACTOR = 0.12     # 0.7 % (Liability) / 5.99 % (global), fraud_oracle
 THRESHOLD_MEDIUM, THRESHOLD_HIGH = 0.30, 0.60
 
+# Noms de champs du Document Agent (format {"field": ..., "value": ...}) equivalents aux notres
+FIELD_ALIASES = {
+    "declared_amount_eur": ["estimated_amount_eur"],
+    "estimate_amount_eur": ["total_amount_eur"],
+    "estimate_date": ["document_date"],
+    "effective_from": ["policy_effective_from"],
+    "effective_to": ["policy_effective_to"],
+    "coverage": ["policy_coverages"],
+    "deductible_eur": ["policy_deductible_eur"],
+}
+# Garantie qui indemnise chaque type d'incident (contrat synthetique : C-01 collision, C-02 exclusion panne)
+INCIDENT_COVERAGE = {"collision": ("collision_damage", "C-01"), "mechanical_failure": (None, "C-02")}
+
 BODYWORK = re.compile(r"aile|portiere|porti[eè]re|pare-chocs|carrosserie|capot|hayon|retroviseur", re.IGNORECASE)
 MECHANICAL_TYPES = {"mechanical_failure", "panne", "panne_mecanique"}
 
@@ -65,18 +78,29 @@ class FraudAssessment:
 
 
 class EvidenceIndex:
-    """Retrouve une preuve par nom de champ dans `attributes` (la plus confiante si plusieurs)."""
+    """Retrouve une preuve par nom de champ (la plus confiante si plusieurs).
+
+    Deux formats sont acceptes : attributes[cle] = valeur (contrat de docs/fraud_agent.md)
+    et attributes = {"field": cle, "value": valeur} (Document Agent), avec les alias de FIELD_ALIASES.
+    """
 
     def __init__(self, store: dict):
         self.evidences = store.get("evidences", [])
         self.ids = {e["evidence_id"] for e in self.evidences}
 
     def get(self, key: str):
-        found = [e for e in self.evidences if key in (e.get("attributes") or {})]
+        names = [key, *FIELD_ALIASES.get(key, [])]
+        found = []
+        for e in self.evidences:
+            attrs = e.get("attributes") or {}
+            if key in attrs:
+                found.append((e, attrs[key]))
+            elif attrs.get("field") in names and "value" in attrs:
+                found.append((e, attrs["value"]))
         if not found:
             return None, None
-        best = max(found, key=lambda e: e.get("confidence", 0))
-        return best["attributes"][key], best["evidence_id"]
+        best, value = max(found, key=lambda pair: pair[0].get("confidence", 0))
+        return value, best["evidence_id"]
 
     def all_with(self, key: str) -> list[dict]:
         return [e for e in self.evidences if key in (e.get("attributes") or {})]
@@ -112,6 +136,15 @@ class FraudAgent:
         effective_to = parse_date(idx.get("effective_to")[0])
         _, ev_period = idx.get("effective_from")
         covered, ev_covered = idx.get("incident_covered")
+        coverage_note = None
+        if covered is None and incident_type in INCIDENT_COVERAGE:
+            coverage_list, ev_coverage = idx.get("coverage")
+            if isinstance(coverage_list, list):
+                needed, clause = INCIDENT_COVERAGE[incident_type]
+                covered = needed is not None and needed in coverage_list
+                ev_covered = f"{ev_type}, {ev_coverage}"
+                coverage_note = (f"Garantie deduite de incident_type et policy_coverages ({clause}) : "
+                                 f"incident {'couvert' if covered else 'non couvert'}.")
 
         # --- Pieces indispensables : leur absence rend la fraude non evaluable (C-03), pas suspecte
         missing = [label for label, value in [("date du sinistre", incident_date), ("devis (montant)", estimate),
@@ -176,6 +209,8 @@ class FraudAgent:
             raw *= 1.0 - s.weight
         raw = round(1.0 - raw, 4)
         score = raw
+        if coverage_note:
+            notes.append(coverage_note)
         if covered is False:
             score = round(raw * NO_COVERAGE_STAKE_FACTOR, 4)
             if signals:
@@ -199,6 +234,22 @@ class FraudAgent:
             raise ValueError(f"citation_invalid : preuves inexistantes {sorted(unknown)}")
 
         return FraudAssessment(store["claim_id"], score, raw, risk, assessable, signals, issues, status, notes)
+
+    def fraud_block(self, store: dict) -> dict:
+        """Bloc `fraud` seul, pour un pipeline qui garde son propre bloc `consistency`."""
+        a = self.assess(store)
+        return {
+            "score": a.score,
+            "signals": [s.as_text() for s in a.signals] + a.notes,
+            "raw_score": a.raw_score,
+            "risk_level": a.risk_level,
+            "assessable": a.assessable,
+            "signal_details": [{"rule_id": s.rule_id, "weight": s.weight, "evidence_ids": s.evidence_ids,
+                                "description": s.description, "clause": s.clause} for s in a.signals],
+            "agent_issues": a.issues,
+            "method": "src.agents.fraud_agent (regles explicables)",
+            "disclaimer": "Un score de risque n'est pas une preuve de fraude ; il oriente vers une revue humaine.",
+        }
 
     def apply(self, store: dict) -> dict:
         """Retourne une copie de l'EvidenceStore completee par les blocs fraud et consistency, validee."""

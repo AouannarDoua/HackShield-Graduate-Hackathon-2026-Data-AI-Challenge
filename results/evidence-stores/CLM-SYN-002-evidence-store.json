@@ -97,7 +97,7 @@
         {
             "evidence_id": "ev-contract-c-03",
             "source_type": "contract",
-            "source_ref": "C:/Users/PC/Desktop/axa/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-03",
+            "source_ref": "C:/Users/DOUA__AOUANNAR__/Documents/HackShield_2026_OUTLYNX/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-03",
             "claim": "C-03 - Evidence requirement: The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
             "confidence": 1.0,
             "attributes": {
@@ -110,17 +110,43 @@
                 ],
                 "source_start_line": 11,
                 "source_end_line": 14,
-                "bm25_score": 5.832147346245876,
+                "bm25_score": 4.621867421240061,
                 "bm25_rank": 1,
                 "hybrid_score": 0.00819672131147541
+            }
+        },
+        {
+            "evidence_id": "ev-image-damage-front-bumper",
+            "source_type": "image",
+            "source_ref": "damage-front-bumper.svg",
+            "confidence": 0.6,
+            "claim": "Les metadonnees de l'image synthetique damage-front-bumper.svg indiquent : Vehicule vu de face avec un pare-chocs intact.",
+            "attributes": {
+                "status": "synthetic_metadata",
+                "method": "svg-metadata",
+                "model_prediction": false,
+                "file_name": "damage-front-bumper.svg",
+                "svg_title": "Vue avant synthetique sans dommage notable",
+                "svg_desc": "Vehicule vu de face avec un pare-chocs intact.",
+                "damage_described": false
             }
         }
     ],
     "fraud": {
         "score": 0.0,
         "signals": [
-            "fraud_scoring_pending"
-        ]
+            "Garantie deduite de incident_type et policy_coverages (C-01) : incident couvert."
+        ],
+        "raw_score": 0.0,
+        "risk_level": "unknown",
+        "assessable": false,
+        "signal_details": [],
+        "agent_issues": [
+            "Pieces insuffisantes pour evaluer la fraude : devis (montant), date du devis. Une piece manquante ne prouve pas une fraude (C-03) : revue humaine.",
+            "L'image damage-front-bumper.svg ne montre pas de dommage alors qu'un incident 'collision' est declare (ev-image-damage-front-bumper, ev-form-incident-type). Une image peut ne pas cadrer la zone touchee : a verifier par un humain."
+        ],
+        "method": "src.agents.fraud_agent (regles explicables)",
+        "disclaimer": "Un score de risque n'est pas une preuve de fraude ; il oriente vers une revue humaine."
     },
     "consistency": {
         "status": "ambiguous",

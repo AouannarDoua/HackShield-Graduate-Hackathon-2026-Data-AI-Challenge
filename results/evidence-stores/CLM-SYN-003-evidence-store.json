@@ -36,7 +36,7 @@
             }
         },
         {
-            "evidence_id": "ev-document-de7fe10a724d-total-amount-eur",
+            "evidence_id": "ev-document-3c94ce92f5bb-total-amount-eur",
             "source_type": "pdf",
             "source_ref": "data/sample-claim/repair-estimate.pdf#total_amount_eur",
             "claim": "Repair estimate amount: 1850.0",
@@ -45,12 +45,12 @@
                 "field": "total_amount_eur",
                 "value": 1850.0,
                 "original_attachment": "../sample-claim/repair-estimate.txt",
-                "converted_from": "C:\\Users\\PC\\Desktop\\axa\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\sample-claim\\repair-estimate.txt",
+                "converted_from": "C:\\Users\\DOUA__AOUANNAR__\\Documents\\HackShield_2026_OUTLYNX\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\sample-claim\\repair-estimate.txt",
                 "conversion_verified": true
             }
         },
         {
-            "evidence_id": "ev-document-de7fe10a724d-document-date",
+            "evidence_id": "ev-document-3c94ce92f5bb-document-date",
             "source_type": "pdf",
             "source_ref": "data/sample-claim/repair-estimate.pdf#document_date",
             "claim": "Repair estimate date: 2026-11-18",
@@ -59,7 +59,7 @@
                 "field": "document_date",
                 "value": "2026-11-18",
                 "original_attachment": "../sample-claim/repair-estimate.txt",
-                "converted_from": "C:\\Users\\PC\\Desktop\\axa\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\sample-claim\\repair-estimate.txt",
+                "converted_from": "C:\\Users\\DOUA__AOUANNAR__\\Documents\\HackShield_2026_OUTLYNX\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\sample-claim\\repair-estimate.txt",
                 "conversion_verified": true
             }
         },
@@ -123,7 +123,7 @@
         {
             "evidence_id": "ev-contract-c-04",
             "source_type": "contract",
-            "source_ref": "C:/Users/PC/Desktop/axa/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-04",
+            "source_ref": "C:/Users/DOUA__AOUANNAR__/Documents/HackShield_2026_OUTLYNX/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-04",
             "claim": "C-04 - Fraud review: Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
             "confidence": 1.0,
             "attributes": {
@@ -136,7 +136,7 @@
                 ],
                 "source_start_line": 15,
                 "source_end_line": 18,
-                "bm25_score": 5.159869407361507,
+                "bm25_score": 3.5447543339556837,
                 "bm25_rank": 1,
                 "hybrid_score": 0.00819672131147541
             }
@@ -144,7 +144,7 @@
         {
             "evidence_id": "ev-contract-c-01",
             "source_type": "contract",
-            "source_ref": "C:/Users/PC/Desktop/axa/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-01",
+            "source_ref": "C:/Users/DOUA__AOUANNAR__/Documents/HackShield_2026_OUTLYNX/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-01",
             "claim": "C-01 - Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
             "confidence": 1.0,
             "attributes": {
@@ -157,23 +157,72 @@
                 ],
                 "source_start_line": 3,
                 "source_end_line": 6,
-                "bm25_score": 3.4948676920692106,
+                "bm25_score": 2.4209339026282435,
                 "bm25_rank": 2,
                 "hybrid_score": 0.008064516129032258
+            }
+        },
+        {
+            "evidence_id": "ev-image-damage-left-side",
+            "source_type": "image",
+            "source_ref": "damage-left-side.svg",
+            "confidence": 0.6,
+            "claim": "Les metadonnees de l'image synthetique damage-left-side.svg indiquent : Vehicule vu de cote avec une zone rouge sur la portiere avant gauche.",
+            "attributes": {
+                "status": "synthetic_metadata",
+                "method": "svg-metadata",
+                "model_prediction": false,
+                "file_name": "damage-left-side.svg",
+                "svg_title": "Illustration synthetique d'un dommage lateral",
+                "svg_desc": "Vehicule vu de cote avec une zone rouge sur la portiere avant gauche.",
+                "damage_described": true
             }
         }
     ],
     "fraud": {
-        "score": 0.0,
+        "score": 0.65,
         "signals": [
-            "fraud_scoring_pending"
-        ]
+            "[R1-DEVIS-AVANT-SINISTRE] Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-25). (preuves : ev-document-3c94ce92f5bb-document-date, ev-form-incident-date)",
+            "[R2-ECART-MONTANT] Montant declare 9800 EUR contre 1850.0 EUR au devis (ecart 430% > 30%). (preuves : ev-form-estimated-amount-eur, ev-document-3c94ce92f5bb-total-amount-eur)",
+            "Garantie deduite de incident_type et policy_coverages (C-01) : incident couvert."
+        ],
+        "raw_score": 0.65,
+        "risk_level": "high",
+        "assessable": true,
+        "signal_details": [
+            {
+                "rule_id": "R1-DEVIS-AVANT-SINISTRE",
+                "weight": 0.5,
+                "evidence_ids": [
+                    "ev-document-3c94ce92f5bb-document-date",
+                    "ev-form-incident-date"
+                ],
+                "description": "Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-25).",
+                "clause": "C-04"
+            },
+            {
+                "rule_id": "R2-ECART-MONTANT",
+                "weight": 0.3,
+                "evidence_ids": [
+                    "ev-form-estimated-amount-eur",
+                    "ev-document-3c94ce92f5bb-total-amount-eur"
+                ],
+                "description": "Montant declare 9800 EUR contre 1850.0 EUR au devis (ecart 430% > 30%).",
+                "clause": "C-04"
+            }
+        ],
+        "agent_issues": [
+            "[R1-DEVIS-AVANT-SINISTRE] Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-25). (preuves : ev-document-3c94ce92f5bb-document-date, ev-form-incident-date)",
+            "[R2-ECART-MONTANT] Montant declare 9800 EUR contre 1850.0 EUR au devis (ecart 430% > 30%). (preuves : ev-form-estimated-amount-eur, ev-document-3c94ce92f5bb-total-amount-eur)"
+        ],
+        "method": "src.agents.fraud_agent (regles explicables)",
+        "disclaimer": "Un score de risque n'est pas une preuve de fraude ; il oriente vers une revue humaine."
     },
     "consistency": {
         "status": "inconsistent",
         "issues": [
-            "Amount mismatch: 9800 vs 1850.0. Evidence: ev-form-estimated-amount-eur, ev-document-de7fe10a724d-total-amount-eur.",
-            "Repair estimate date precedes incident date: 2026-11-25 vs 2026-11-18. Evidence: ev-form-incident-date, ev-document-de7fe10a724d-document-date."
+            "Amount mismatch: 9800 vs 1850.0. Evidence: ev-form-estimated-amount-eur, ev-document-3c94ce92f5bb-total-amount-eur.",
+            "Repair estimate date precedes incident date: 2026-11-25 vs 2026-11-18. Evidence: ev-form-incident-date, ev-document-3c94ce92f5bb-document-date."
         ],
         "missing_checks": []
     }

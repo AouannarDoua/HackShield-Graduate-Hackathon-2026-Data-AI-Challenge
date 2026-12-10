@@ -36,7 +36,7 @@
             }
         },
         {
-            "evidence_id": "ev-document-de7fe10a724d-total-amount-eur",
+            "evidence_id": "ev-document-3c94ce92f5bb-total-amount-eur",
             "source_type": "pdf",
             "source_ref": "data/sample-claim/repair-estimate.pdf#total_amount_eur",
             "claim": "Repair estimate amount: 1850.0",
@@ -45,12 +45,12 @@
                 "field": "total_amount_eur",
                 "value": 1850.0,
                 "original_attachment": "../sample-claim/repair-estimate.txt",
-                "converted_from": "C:\\Users\\PC\\Desktop\\axa\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\sample-claim\\repair-estimate.txt",
+                "converted_from": "C:\\Users\\DOUA__AOUANNAR__\\Documents\\HackShield_2026_OUTLYNX\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\sample-claim\\repair-estimate.txt",
                 "conversion_verified": true
             }
         },
         {
-            "evidence_id": "ev-document-de7fe10a724d-document-date",
+            "evidence_id": "ev-document-3c94ce92f5bb-document-date",
             "source_type": "pdf",
             "source_ref": "data/sample-claim/repair-estimate.pdf#document_date",
             "claim": "Repair estimate date: 2026-11-18",
@@ -59,7 +59,7 @@
                 "field": "document_date",
                 "value": "2026-11-18",
                 "original_attachment": "../sample-claim/repair-estimate.txt",
-                "converted_from": "C:\\Users\\PC\\Desktop\\axa\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\sample-claim\\repair-estimate.txt",
+                "converted_from": "C:\\Users\\DOUA__AOUANNAR__\\Documents\\HackShield_2026_OUTLYNX\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\sample-claim\\repair-estimate.txt",
                 "conversion_verified": true
             }
         },
@@ -125,7 +125,7 @@
         {
             "evidence_id": "ev-contract-c-05",
             "source_type": "contract",
-            "source_ref": "C:/Users/PC/Desktop/axa/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-05",
+            "source_ref": "C:/Users/DOUA__AOUANNAR__/Documents/HackShield_2026_OUTLYNX/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-05",
             "claim": "C-05 - Deductible: When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
             "confidence": 1.0,
             "attributes": {
@@ -138,7 +138,7 @@
                 ],
                 "source_start_line": 19,
                 "source_end_line": 20,
-                "bm25_score": 4.937070716451801,
+                "bm25_score": 3.912535974492319,
                 "bm25_rank": 1,
                 "hybrid_score": 0.00819672131147541
             }
@@ -146,7 +146,7 @@
         {
             "evidence_id": "ev-contract-c-01",
             "source_type": "contract",
-            "source_ref": "C:/Users/PC/Desktop/axa/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-01",
+            "source_ref": "C:/Users/DOUA__AOUANNAR__/Documents/HackShield_2026_OUTLYNX/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-01",
             "claim": "C-01 - Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
             "confidence": 1.0,
             "attributes": {
@@ -159,17 +159,40 @@
                 ],
                 "source_start_line": 3,
                 "source_end_line": 6,
-                "bm25_score": 3.4948676920692106,
+                "bm25_score": 2.4209339026282435,
                 "bm25_rank": 2,
                 "hybrid_score": 0.008064516129032258
+            }
+        },
+        {
+            "evidence_id": "ev-image-damage-left-side",
+            "source_type": "image",
+            "source_ref": "damage-left-side.svg",
+            "confidence": 0.6,
+            "claim": "Les metadonnees de l'image synthetique damage-left-side.svg indiquent : Vehicule vu de cote avec une zone rouge sur la portiere avant gauche.",
+            "attributes": {
+                "status": "synthetic_metadata",
+                "method": "svg-metadata",
+                "model_prediction": false,
+                "file_name": "damage-left-side.svg",
+                "svg_title": "Illustration synthetique d'un dommage lateral",
+                "svg_desc": "Vehicule vu de cote avec une zone rouge sur la portiere avant gauche.",
+                "damage_described": true
             }
         }
     ],
     "fraud": {
         "score": 0.0,
         "signals": [
-            "fraud_scoring_pending"
-        ]
+            "Garantie deduite de incident_type et policy_coverages (C-01) : incident couvert."
+        ],
+        "raw_score": 0.0,
+        "risk_level": "low",
+        "assessable": true,
+        "signal_details": [],
+        "agent_issues": [],
+        "method": "src.agents.fraud_agent (regles explicables)",
+        "disclaimer": "Un score de risque n'est pas une preuve de fraude ; il oriente vers une revue humaine."
     },
     "consistency": {
         "status": "consistent",

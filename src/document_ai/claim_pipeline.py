@@ -1,5 +1,13 @@
 import json
+import sys
 from pathlib import Path
+
+# Agents Vision et Fraude (src/agents) : la racine du depot doit etre importable.
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+from src.agents.fraud_agent import FraudAgent  # noqa: E402
+from src.agents.vision_agent import VisionAgent  # noqa: E402
 
 from consistency_checker import build_test_evidence, check_consistency
 from policy_extractor import load_policy_information, build_policy_evidence
@@ -115,12 +123,17 @@ def build_claim_evidence_store(claim: dict, claim_index: int) -> tuple:
     contract_evidences = build_contract_evidence(
         retrieved_clauses=clauses, contract_path=str(CONTRACT_PATH)
     )
-    all_evidences = claim_evidences + policy_evidences + contract_evidences
+    # Vision Agent : une preuve par image jointe (photo -> YOLO, SVG synthetique -> metadonnees).
+    vision = get_vision_agent().analyze(claim["claim_id"], report.get("image_attachments", []))
+    report["vision_errors"] = vision.errors
+    report["vision_latency_ms"] = vision.latency_ms
+    image_evidences = vision.evidences
+
+    all_evidences = claim_evidences + policy_evidences + contract_evidences + image_evidences
     ids = [item["evidence_id"] for item in all_evidences]
     if len(ids) != len(set(ids)):
         raise ValueError(f"Duplicate evidence IDs in {claim['claim_id']}")
 
-    # Required by AXA schema. Explicitly marked as unscored: NOT a fraud estimate.
     store = {
         "claim_id": claim["claim_id"],
         "domain": "auto",
@@ -128,7 +141,20 @@ def build_claim_evidence_store(claim: dict, claim_index: int) -> tuple:
         "fraud": {"score": 0.0, "signals": ["fraud_scoring_pending"]},
         "consistency": consistency,
     }
+    # Fraud Agent : score explicable calcule uniquement a partir de l'EvidenceStore.
+    store["fraud"] = FraudAgent().fraud_block(store)
     return store, report, clauses
+
+
+_VISION_AGENT = None
+
+
+def get_vision_agent() -> VisionAgent:
+    """Un seul Vision Agent par execution : le modele YOLO n'est charge qu'une fois."""
+    global _VISION_AGENT
+    if _VISION_AGENT is None:
+        _VISION_AGENT = VisionAgent()
+    return _VISION_AGENT
 
 
 def save_json(data: dict, output_path: Path) -> None:
@@ -188,6 +214,8 @@ def run_pipeline() -> None:
             save_json(decision, decision_path)
             comparison = compare_with_expected(decision, expected[claim_id])
             print("Decision:", decision["decision"], "Route:", decision["route"])
+            print("Fraud:", store["fraud"].get("risk_level"), store["fraud"]["score"],
+                  "| images:", sum(e["source_type"] == "image" for e in store["evidences"]))
             print("Consistency:", store["consistency"]["status"])
             print("Clauses:", [clause["clause_id"] for clause in clauses])
             print("Checks:", comparison["checks"])

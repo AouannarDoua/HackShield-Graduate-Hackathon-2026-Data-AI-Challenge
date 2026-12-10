@@ -114,6 +114,19 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
     citations: list[str] = []
     fraud_signals: list[str] = []
 
+    # Bloc produit par le Fraud Agent (src/agents/fraud_agent.py), s'il est present.
+    # Sans lui, les valeurs historiques ci-dessous restent utilisees (repli).
+    fraud_block = evidence_store.get("fraud") if isinstance(evidence_store.get("fraud"), dict) else {}
+    agent_risk = fraud_block.get("risk_level")
+    agent_score = fraud_block.get("score") if agent_risk else None
+
+    def fraud_score_or(default: float | None) -> float | None:
+        return agent_score if agent_score is not None else default
+
+    def add_agent_signal_citations() -> None:
+        for detail in fraud_block.get("signal_details", []):
+            citations.extend(i for i in detail.get("evidence_ids", []) if isinstance(i, str))
+
     def add_evidence_citation(field: str) -> None:
         item = values.get(field)
         evidence_id = item.get("evidence_id") if item else None
@@ -214,8 +227,10 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
                 "Human review is required.",
             )
 
+        if fraud_block.get("signal_details"):
+            fraud_signals.extend(str(s) for s in fraud_block.get("signals", []))
         return make_result(
-            "not_covered", "automatic", "low", 0.05, 0, 0.95, False,
+            "not_covered", "automatic", "low", fraud_score_or(0.05), 0, 0.95, False,
             "Mechanical failure without an insured collision is excluded "
             "from collision_damage coverage under clause C-02.",
         )
@@ -233,7 +248,24 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
             "required under clause C-03.",
         )
 
-    # 4. Material contradictions trigger fraud review, not a fraud finding.
+    # 4a. Score du Fraud Agent : oriente la revue, ne constitue jamais une preuve.
+    if agent_risk in {"high", "medium"}:
+        add_available_fields(
+            "incident_date", "estimated_amount_eur", "total_amount_eur", "document_date"
+        )
+        add_agent_signal_citations()
+        add_clause_citation("C-01")
+        add_clause_citation("C-04")
+        fraud_signals.extend(str(s) for s in fraud_block.get("signals", []))
+        route = "fraud_review" if agent_risk == "high" else "human_review"
+        return make_result(
+            "undetermined", route, agent_risk, agent_score, None,
+            0.0, True,
+            f"The Fraud Agent scored {agent_score} ({agent_risk}) from cited contradictions. "
+            "A review is required under clause C-04. This is not proof of fraud.",
+        )
+
+    # 4b. Material contradictions trigger fraud review, not a fraud finding.
     if incident_type == "collision" and consistency_status == "inconsistent":
         add_available_fields(
             "incident_date", "estimated_amount_eur", "total_amount_eur", "document_date"
@@ -345,7 +377,7 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
         add_clause_citation("C-05")
 
         return make_result(
-            "covered", "automatic", "low", 0.05, eligible_amount,
+            "covered", "automatic", "low", fraud_score_or(0.05), eligible_amount,
             0.95, False,
             f"Collision damage is covered. Eligible repair amount: "
             f"{repair_amount_number:.2f} EUR minus deductible "
