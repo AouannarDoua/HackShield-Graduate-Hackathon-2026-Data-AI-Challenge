@@ -1,0 +1,198 @@
+{
+    "claim_id": "CLM-DEMO-001",
+    "domain": "auto",
+    "evidences": [
+        {
+            "evidence_id": "ev-form-claim-id",
+            "source_type": "form",
+            "source_ref": "claim.json#/claim_id",
+            "claim": "claim_id: CLM-DEMO-001",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "claim_id",
+                "value": "CLM-DEMO-001"
+            }
+        },
+        {
+            "evidence_id": "ev-form-declared-at",
+            "source_type": "form",
+            "source_ref": "claim.json#/declared_at",
+            "claim": "declared_at: 2026-11-18T09:30:00Z",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "declared_at",
+                "value": "2026-11-18T09:30:00Z"
+            }
+        },
+        {
+            "evidence_id": "ev-form-incident-date",
+            "source_type": "form",
+            "source_ref": "claim.json#/incident/date",
+            "claim": "incident_date: 2026-11-17",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "incident_date",
+                "value": "2026-11-17"
+            }
+        },
+        {
+            "evidence_id": "ev-form-incident-location",
+            "source_type": "form",
+            "source_ref": "claim.json#/incident/location",
+            "claim": "incident_location: Parking public - zone A",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "incident_location",
+                "value": "Parking public - zone A"
+            }
+        },
+        {
+            "evidence_id": "ev-form-incident-description",
+            "source_type": "form",
+            "source_ref": "claim.json#/incident/description",
+            "claim": "incident_description: Choc lateral gauche lors d'une manoeuvre de stationnement.",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "incident_description",
+                "value": "Choc lateral gauche lors d'une manoeuvre de stationnement."
+            }
+        },
+        {
+            "evidence_id": "ev-form-estimated-amount-eur",
+            "source_type": "form",
+            "source_ref": "claim.json#/incident/estimated_amount_eur",
+            "claim": "estimated_amount_eur: 1850",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "estimated_amount_eur",
+                "value": 1850
+            }
+        },
+        {
+            "evidence_id": "ev-form-policy-id",
+            "source_type": "form",
+            "source_ref": "claim.json#/policy/policy_id",
+            "claim": "policy_id: POL-SYN-001",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_id",
+                "value": "POL-SYN-001"
+            }
+        },
+        {
+            "evidence_id": "ev-form-coverage",
+            "source_type": "form",
+            "source_ref": "claim.json#/policy/coverage",
+            "claim": "coverage: dommages collision",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "coverage",
+                "value": "dommages collision"
+            }
+        },
+        {
+            "evidence_id": "ev-form-deductible-eur",
+            "source_type": "form",
+            "source_ref": "claim.json#/policy/deductible_eur",
+            "claim": "deductible_eur: 300",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "deductible_eur",
+                "value": 300
+            }
+        },
+        {
+            "evidence_id": "ev-reference",
+            "source_type": "pdf",
+            "source_ref": "repair-estimate.pdf#reference",
+            "claim": "Document reference: DEV-001",
+            "confidence": 0.95,
+            "attributes": {
+                "field": "reference",
+                "value": "DEV-001"
+            }
+        },
+        {
+            "evidence_id": "ev-vehicle",
+            "source_type": "pdf",
+            "source_ref": "repair-estimate.pdf#vehicle",
+            "claim": "Vehicle model: modele fictif VC-01",
+            "confidence": 0.95,
+            "attributes": {
+                "field": "vehicle",
+                "value": "modele fictif VC-01"
+            }
+        },
+        {
+            "evidence_id": "ev-damaged-areas",
+            "source_type": "pdf",
+            "source_ref": "repair-estimate.pdf#damaged_areas",
+            "claim": "Reported damaged areas: ['aile avant gauche', 'portiere avant gauche']",
+            "confidence": 0.95,
+            "attributes": {
+                "field": "damaged_areas",
+                "value": [
+                    "aile avant gauche",
+                    "portiere avant gauche"
+                ]
+            }
+        },
+        {
+            "evidence_id": "ev-total-amount-eur",
+            "source_type": "pdf",
+            "source_ref": "repair-estimate.pdf#total_amount_eur",
+            "claim": "Repair estimate amount: 1850.0",
+            "confidence": 0.95,
+            "attributes": {
+                "field": "total_amount_eur",
+                "value": 1850.0
+            }
+        },
+        {
+            "evidence_id": "ev-document-date",
+            "source_type": "pdf",
+            "source_ref": "repair-estimate.pdf#document_date",
+            "claim": "Repair estimate date: 2026-11-18",
+            "confidence": 0.95,
+            "attributes": {
+                "field": "document_date",
+                "value": "2026-11-18"
+            }
+        },
+        {
+            "evidence_id": "ev-contract-c-01",
+            "source_type": "contract",
+            "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-01",
+            "claim": "C-01 - Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+            "confidence": 1.0,
+            "attributes": {
+                "clause_id": "C-01",
+                "title": "Collision damage",
+                "retrieval_score": 6
+            }
+        },
+        {
+            "evidence_id": "ev-contract-c-05",
+            "source_type": "contract",
+            "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-05",
+            "claim": "C-05 - Deductible: When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+            "confidence": 1.0,
+            "attributes": {
+                "clause_id": "C-05",
+                "title": "Deductible",
+                "retrieval_score": 3
+            }
+        }
+    ],
+    "fraud": {
+        "score": 0.0,
+        "signals": [
+            "fraud_scoring_pending"
+        ]
+    },
+    "consistency": {
+        "status": "consistent",
+        "issues": [],
+        "missing_checks": []
+    }
+}

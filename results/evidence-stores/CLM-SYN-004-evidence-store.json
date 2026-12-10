@@ -1,0 +1,159 @@
+{
+    "claim_id": "CLM-SYN-004",
+    "domain": "auto",
+    "evidences": [
+        {
+            "evidence_id": "ev-form-incident-date",
+            "source_type": "form",
+            "source_ref": "claims.json#/3/incident/date",
+            "claim": "Incident date: 2026-11-28",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "incident_date",
+                "value": "2026-11-28"
+            }
+        },
+        {
+            "evidence_id": "ev-form-estimated-amount-eur",
+            "source_type": "form",
+            "source_ref": "claims.json#/3/estimated_amount_eur",
+            "claim": "Declared amount: 3100",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "estimated_amount_eur",
+                "value": 3100
+            }
+        },
+        {
+            "evidence_id": "ev-form-incident-type",
+            "source_type": "form",
+            "source_ref": "claims.json#/3/incident/type",
+            "claim": "Incident type: mechanical_failure",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "incident_type",
+                "value": "mechanical_failure"
+            }
+        },
+        {
+            "evidence_id": "ev-document-de7fe10a724d-total-amount-eur",
+            "source_type": "pdf",
+            "source_ref": "data/sample-claim/repair-estimate.pdf#total_amount_eur",
+            "claim": "Repair estimate amount: 1850.0",
+            "confidence": 0.95,
+            "attributes": {
+                "field": "total_amount_eur",
+                "value": 1850.0,
+                "original_attachment": "../sample-claim/repair-estimate.txt",
+                "converted_from": "C:\\Users\\PC\\Desktop\\axa\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\sample-claim\\repair-estimate.txt",
+                "conversion_verified": true
+            }
+        },
+        {
+            "evidence_id": "ev-document-de7fe10a724d-document-date",
+            "source_type": "pdf",
+            "source_ref": "data/sample-claim/repair-estimate.pdf#document_date",
+            "claim": "Repair estimate date: 2026-11-18",
+            "confidence": 0.95,
+            "attributes": {
+                "field": "document_date",
+                "value": "2026-11-18",
+                "original_attachment": "../sample-claim/repair-estimate.txt",
+                "converted_from": "C:\\Users\\PC\\Desktop\\axa\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\sample-claim\\repair-estimate.txt",
+                "conversion_verified": true
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-id",
+            "source_type": "contract",
+            "source_ref": "policies.json#/3/policy_id",
+            "claim": "policy_id: POL-SYN-AUTO-004",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_id",
+                "value": "POL-SYN-AUTO-004"
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-effective-from",
+            "source_type": "contract",
+            "source_ref": "policies.json#/3/effective_from",
+            "claim": "policy_effective_from: 2026-01-01",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_effective_from",
+                "value": "2026-01-01"
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-effective-to",
+            "source_type": "contract",
+            "source_ref": "policies.json#/3/effective_to",
+            "claim": "policy_effective_to: 2026-12-31",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_effective_to",
+                "value": "2026-12-31"
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-coverages",
+            "source_type": "contract",
+            "source_ref": "policies.json#/3/coverage",
+            "claim": "policy_coverages: ['third_party_liability']",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_coverages",
+                "value": [
+                    "third_party_liability"
+                ]
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-deductible-eur",
+            "source_type": "contract",
+            "source_ref": "policies.json#/3/deductible_eur",
+            "claim": "policy_deductible_eur: 0",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_deductible_eur",
+                "value": 0
+            }
+        },
+        {
+            "evidence_id": "ev-contract-c-02",
+            "source_type": "contract",
+            "source_ref": "C:/Users/PC/Desktop/axa/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-02",
+            "claim": "C-02 - Mechanical failure: Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+            "confidence": 1.0,
+            "attributes": {
+                "clause_id": "C-02",
+                "title": "Mechanical failure",
+                "retrieval_score": 0.00819672131147541,
+                "retrieval_method": "bm25_ranked",
+                "section_path": [
+                    "Synthetic Auto Policy"
+                ],
+                "source_start_line": 7,
+                "source_end_line": 10,
+                "bm25_score": 8.756822016570451,
+                "bm25_rank": 1,
+                "hybrid_score": 0.00819672131147541
+            }
+        }
+    ],
+    "fraud": {
+        "score": 0.0,
+        "signals": [
+            "fraud_scoring_pending"
+        ]
+    },
+    "consistency": {
+        "status": "inconsistent",
+        "issues": [
+            "Amount mismatch: 3100 vs 1850.0. Evidence: ev-form-estimated-amount-eur, ev-document-de7fe10a724d-total-amount-eur.",
+            "Repair estimate date precedes incident date: 2026-11-28 vs 2026-11-18. Evidence: ev-form-incident-date, ev-document-de7fe10a724d-document-date."
+        ],
+        "missing_checks": []
+    }
+}

@@ -1,0 +1,40 @@
+{
+    "claim_id": "CLM-SYN-001",
+    "decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_score": 0.05,
+    "fraud_signals": [],
+    "eligible_amount_eur": 1550.0,
+    "citations": [
+        "ev-form-incident-date",
+        "ev-policy-policy-effective-from",
+        "ev-policy-policy-effective-to",
+        "ev-policy-policy-coverages",
+        "ev-policy-policy-deductible-eur",
+        "C-01",
+        "ev-form-estimated-amount-eur",
+        "ev-document-de7fe10a724d-total-amount-eur",
+        "ev-document-de7fe10a724d-document-date",
+        "C-05"
+    ],
+    "citations_valid": true,
+    "citation_errors": [],
+    "citation_validation_levels": {
+        "reference_integrity": {
+            "passed": true,
+            "errors": []
+        },
+        "provenance_integrity": {
+            "passed": true,
+            "errors": []
+        },
+        "content_integrity": {
+            "passed": true,
+            "errors": []
+        }
+    },
+    "confidence": 0.95,
+    "needs_human_review": false,
+    "explanation": "Collision damage is covered. Eligible repair amount: 1850.00 EUR minus deductible of 300.00 EUR."
+}

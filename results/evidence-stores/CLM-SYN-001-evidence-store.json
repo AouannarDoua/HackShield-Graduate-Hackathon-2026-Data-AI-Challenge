@@ -1,0 +1,179 @@
+{
+    "claim_id": "CLM-SYN-001",
+    "domain": "auto",
+    "evidences": [
+        {
+            "evidence_id": "ev-form-incident-date",
+            "source_type": "form",
+            "source_ref": "claims.json#/0/incident/date",
+            "claim": "Incident date: 2026-11-17",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "incident_date",
+                "value": "2026-11-17"
+            }
+        },
+        {
+            "evidence_id": "ev-form-estimated-amount-eur",
+            "source_type": "form",
+            "source_ref": "claims.json#/0/estimated_amount_eur",
+            "claim": "Declared amount: 1850",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "estimated_amount_eur",
+                "value": 1850
+            }
+        },
+        {
+            "evidence_id": "ev-form-incident-type",
+            "source_type": "form",
+            "source_ref": "claims.json#/0/incident/type",
+            "claim": "Incident type: collision",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "incident_type",
+                "value": "collision"
+            }
+        },
+        {
+            "evidence_id": "ev-document-de7fe10a724d-total-amount-eur",
+            "source_type": "pdf",
+            "source_ref": "data/sample-claim/repair-estimate.pdf#total_amount_eur",
+            "claim": "Repair estimate amount: 1850.0",
+            "confidence": 0.95,
+            "attributes": {
+                "field": "total_amount_eur",
+                "value": 1850.0,
+                "original_attachment": "../sample-claim/repair-estimate.txt",
+                "converted_from": "C:\\Users\\PC\\Desktop\\axa\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\sample-claim\\repair-estimate.txt",
+                "conversion_verified": true
+            }
+        },
+        {
+            "evidence_id": "ev-document-de7fe10a724d-document-date",
+            "source_type": "pdf",
+            "source_ref": "data/sample-claim/repair-estimate.pdf#document_date",
+            "claim": "Repair estimate date: 2026-11-18",
+            "confidence": 0.95,
+            "attributes": {
+                "field": "document_date",
+                "value": "2026-11-18",
+                "original_attachment": "../sample-claim/repair-estimate.txt",
+                "converted_from": "C:\\Users\\PC\\Desktop\\axa\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\sample-claim\\repair-estimate.txt",
+                "conversion_verified": true
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-id",
+            "source_type": "contract",
+            "source_ref": "policies.json#/0/policy_id",
+            "claim": "policy_id: POL-SYN-AUTO-001",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_id",
+                "value": "POL-SYN-AUTO-001"
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-effective-from",
+            "source_type": "contract",
+            "source_ref": "policies.json#/0/effective_from",
+            "claim": "policy_effective_from: 2026-01-01",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_effective_from",
+                "value": "2026-01-01"
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-effective-to",
+            "source_type": "contract",
+            "source_ref": "policies.json#/0/effective_to",
+            "claim": "policy_effective_to: 2026-12-31",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_effective_to",
+                "value": "2026-12-31"
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-coverages",
+            "source_type": "contract",
+            "source_ref": "policies.json#/0/coverage",
+            "claim": "policy_coverages: ['collision_damage', 'theft', 'glass']",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_coverages",
+                "value": [
+                    "collision_damage",
+                    "theft",
+                    "glass"
+                ]
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-deductible-eur",
+            "source_type": "contract",
+            "source_ref": "policies.json#/0/deductible_eur",
+            "claim": "policy_deductible_eur: 300",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_deductible_eur",
+                "value": 300
+            }
+        },
+        {
+            "evidence_id": "ev-contract-c-05",
+            "source_type": "contract",
+            "source_ref": "C:/Users/PC/Desktop/axa/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-05",
+            "claim": "C-05 - Deductible: When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+            "confidence": 1.0,
+            "attributes": {
+                "clause_id": "C-05",
+                "title": "Deductible",
+                "retrieval_score": 0.00819672131147541,
+                "retrieval_method": "bm25_ranked",
+                "section_path": [
+                    "Synthetic Auto Policy"
+                ],
+                "source_start_line": 19,
+                "source_end_line": 20,
+                "bm25_score": 4.937070716451801,
+                "bm25_rank": 1,
+                "hybrid_score": 0.00819672131147541
+            }
+        },
+        {
+            "evidence_id": "ev-contract-c-01",
+            "source_type": "contract",
+            "source_ref": "C:/Users/PC/Desktop/axa/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-01",
+            "claim": "C-01 - Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+            "confidence": 1.0,
+            "attributes": {
+                "clause_id": "C-01",
+                "title": "Collision damage",
+                "retrieval_score": 0.008064516129032258,
+                "retrieval_method": "bm25_ranked",
+                "section_path": [
+                    "Synthetic Auto Policy"
+                ],
+                "source_start_line": 3,
+                "source_end_line": 6,
+                "bm25_score": 3.4948676920692106,
+                "bm25_rank": 2,
+                "hybrid_score": 0.008064516129032258
+            }
+        }
+    ],
+    "fraud": {
+        "score": 0.0,
+        "signals": [
+            "fraud_scoring_pending"
+        ]
+    },
+    "consistency": {
+        "status": "consistent",
+        "issues": [],
+        "missing_checks": []
+    }
+}

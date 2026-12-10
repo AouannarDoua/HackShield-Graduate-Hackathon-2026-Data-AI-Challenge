@@ -1,0 +1,134 @@
+{
+    "claim_id": "CLM-SYN-002",
+    "domain": "auto",
+    "evidences": [
+        {
+            "evidence_id": "ev-form-incident-date",
+            "source_type": "form",
+            "source_ref": "claims.json#/1/incident/date",
+            "claim": "Incident date: 2026-11-20",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "incident_date",
+                "value": "2026-11-20"
+            }
+        },
+        {
+            "evidence_id": "ev-form-estimated-amount-eur",
+            "source_type": "form",
+            "source_ref": "claims.json#/1/estimated_amount_eur",
+            "claim": "Declared amount: 4200",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "estimated_amount_eur",
+                "value": 4200
+            }
+        },
+        {
+            "evidence_id": "ev-form-incident-type",
+            "source_type": "form",
+            "source_ref": "claims.json#/1/incident/type",
+            "claim": "Incident type: collision",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "incident_type",
+                "value": "collision"
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-id",
+            "source_type": "contract",
+            "source_ref": "policies.json#/1/policy_id",
+            "claim": "policy_id: POL-SYN-AUTO-002",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_id",
+                "value": "POL-SYN-AUTO-002"
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-effective-from",
+            "source_type": "contract",
+            "source_ref": "policies.json#/1/effective_from",
+            "claim": "policy_effective_from: 2026-01-01",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_effective_from",
+                "value": "2026-01-01"
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-effective-to",
+            "source_type": "contract",
+            "source_ref": "policies.json#/1/effective_to",
+            "claim": "policy_effective_to: 2026-12-31",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_effective_to",
+                "value": "2026-12-31"
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-coverages",
+            "source_type": "contract",
+            "source_ref": "policies.json#/1/coverage",
+            "claim": "policy_coverages: ['collision_damage', 'theft', 'glass']",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_coverages",
+                "value": [
+                    "collision_damage",
+                    "theft",
+                    "glass"
+                ]
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-deductible-eur",
+            "source_type": "contract",
+            "source_ref": "policies.json#/1/deductible_eur",
+            "claim": "policy_deductible_eur: 500",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_deductible_eur",
+                "value": 500
+            }
+        },
+        {
+            "evidence_id": "ev-contract-c-03",
+            "source_type": "contract",
+            "source_ref": "C:/Users/PC/Desktop/axa/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-03",
+            "claim": "C-03 - Evidence requirement: The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+            "confidence": 1.0,
+            "attributes": {
+                "clause_id": "C-03",
+                "title": "Evidence requirement",
+                "retrieval_score": 0.00819672131147541,
+                "retrieval_method": "bm25_ranked",
+                "section_path": [
+                    "Synthetic Auto Policy"
+                ],
+                "source_start_line": 11,
+                "source_end_line": 14,
+                "bm25_score": 5.832147346245876,
+                "bm25_rank": 1,
+                "hybrid_score": 0.00819672131147541
+            }
+        }
+    ],
+    "fraud": {
+        "score": 0.0,
+        "signals": [
+            "fraud_scoring_pending"
+        ]
+    },
+    "consistency": {
+        "status": "ambiguous",
+        "issues": [],
+        "missing_checks": [
+            "amount_comparison_unavailable",
+            "date_comparison_unavailable",
+            "required_document_unavailable"
+        ]
+    }
+}

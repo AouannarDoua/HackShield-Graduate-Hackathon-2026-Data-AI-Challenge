@@ -1,0 +1,34 @@
+{
+    "claim_id": "CLM-SYN-004",
+    "decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "fraud_score": 0.05,
+    "fraud_signals": [],
+    "eligible_amount_eur": 0,
+    "citations": [
+        "ev-form-incident-type",
+        "ev-policy-policy-coverages",
+        "ev-form-incident-date",
+        "C-02"
+    ],
+    "citations_valid": true,
+    "citation_errors": [],
+    "citation_validation_levels": {
+        "reference_integrity": {
+            "passed": true,
+            "errors": []
+        },
+        "provenance_integrity": {
+            "passed": true,
+            "errors": []
+        },
+        "content_integrity": {
+            "passed": true,
+            "errors": []
+        }
+    },
+    "confidence": 0.95,
+    "needs_human_review": false,
+    "explanation": "Mechanical failure without an insured collision is excluded from collision_damage coverage under clause C-02."
+}
