@@ -3,3 +3,5 @@ jsonschema
 pytest
 rank-bm25
 sentence-transformers
+pytesseract
+Pillow
