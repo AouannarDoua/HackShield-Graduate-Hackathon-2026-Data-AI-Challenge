@@ -10,13 +10,16 @@ placeholders, not calibrated probabilities or a trained fraud model.
 from __future__ import annotations
 
 from datetime import date
+import os
 from pathlib import Path
 from typing import Any
 
 try:  # Supports package imports and direct script execution.
     from .citation_validator import validate_citations
+    from .semantic_citation_validator import validate_semantic_support
 except ImportError:  # pragma: no cover - direct script execution
     from citation_validator import validate_citations
+    from semantic_citation_validator import validate_semantic_support
 
 
 def extract_evidence_values(evidence_store: dict) -> dict:
@@ -65,12 +68,28 @@ def build_policy_evidence(
         value = policy.get(source_field)
         if value is None:
             continue
+        # Use natural-language evidence claims so the NLI model can compare
+        # source statements with atomic hypotheses more reliably.
+        if field == "policy_id":
+            claim_text = f"The policy identifier is {value}."
+        elif field == "policy_effective_from":
+            claim_text = f"The policy becomes effective on {value}."
+        elif field == "policy_effective_to":
+            claim_text = f"The policy expires on {value}."
+        elif field == "policy_coverages":
+            coverage_text = ", ".join(str(item) for item in value) if isinstance(value, list) else str(value)
+            claim_text = f"The policy includes the following coverages: {coverage_text}."
+        elif field == "policy_deductible_eur":
+            claim_text = f"The policy deductible is {value} EUR."
+        else:  # Defensive fallback for future mapped fields.
+            claim_text = f"{field.replace('_', ' ').capitalize()}: {value}."
+
         evidences.append(
             {
                 "evidence_id": f"ev-policy-{field.replace('_', '-')}",
                 "source_type": "contract",
                 "source_ref": f"{source_path}#/{source_field}",
-                "claim": f"{field}: {value}",
+                "claim": claim_text,
                 "confidence": 1.0,
                 "attributes": {"field": field, "value": value},
             }
@@ -156,6 +175,7 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
         confidence: float,
         needs_review: bool,
         explanation: str,
+        semantic_assertions: list[dict[str, Any]] | None = None,
     ) -> dict:
         unique_citations = list(dict.fromkeys(citations))
         citation_check = validate_citations(
@@ -163,6 +183,35 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
             citations=unique_citations,
             contract_path=contract_path,
         )
+
+        # NLI is opt-in: existing deterministic results remain unchanged unless
+        # RAG_ENABLE_NLI=true. Each assertion must map to its exact evidence.
+        nli_enabled = os.getenv("RAG_ENABLE_NLI", "false").strip().lower() in {
+            "1", "true", "yes", "on"
+        }
+        semantic_check: dict[str, Any] = {
+            "valid": None,
+            "status": "not_run",
+            "method": "nli_claim_to_evidence",
+            "model": os.getenv("RAG_NLI_MODEL", "facebook/bart-large-mnli"),
+            "errors": [],
+        }
+        if nli_enabled:
+            try:
+                semantic_check = validate_semantic_support(
+                    assertions=semantic_assertions or [],
+                    evidence_store=evidence_store,
+                )
+            except Exception as exc:
+                # Model download/load/inference failures must never approve a claim.
+                semantic_check = {
+                    "valid": False,
+                    "status": "human_review",
+                    "method": "nli_claim_to_evidence",
+                    "model": os.getenv("RAG_NLI_MODEL", "facebook/bart-large-mnli"),
+                    "assertions": [],
+                    "errors": [f"NLI validation unavailable: {type(exc).__name__}: {exc}"],
+                }
 
         result = {
             "claim_id": evidence_store["claim_id"],
@@ -176,6 +225,9 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
             "citations_valid": citation_check["valid"],
             "citation_errors": citation_check["errors"],
             "citation_validation_levels": citation_check.get("levels", {}),
+            "semantic_support_valid": semantic_check.get("valid"),
+            "semantic_support_check": semantic_check,
+            "decision_assertions": semantic_assertions or [],
             "confidence": confidence,
             "needs_human_review": needs_review,
             "explanation": explanation,
@@ -183,7 +235,9 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
 
         # Central fail-closed policy: no branch can return an actionable
         # decision if its citations do not pass validation.
-        if not citation_check["valid"]:
+        if not citation_check["valid"] or (
+            nli_enabled and not semantic_check.get("valid", False)
+        ):
             result.update(
                 {
                     "decision": "undetermined",
@@ -193,8 +247,13 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
                     "needs_human_review": True,
                 }
             )
+            failure_reason = (
+                "semantic citation validation failed"
+                if citation_check["valid"] and nli_enabled
+                else "citation validation failed"
+            )
             result["explanation"] += (
-                " Decision withheld because citation validation failed; "
+                f" Decision withheld because {failure_reason}; "
                 "human review is required."
             )
 
@@ -209,6 +268,11 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
             "undetermined", "human_review", "unknown", None, None,
             0.0, True,
             "Incident type is missing. Human review is required.",
+            semantic_assertions=[{
+                "assertion_id": "A-MISSING-INCIDENT",
+                "text": "Incomplete claim information requires human review.",
+                "citation_ids": ["C-03"],
+            }],
         )
 
     incident_type = incident_type.strip().lower()
@@ -233,6 +297,11 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
             "not_covered", "automatic", "low", fraud_score_or(0.05), 0, 0.95, False,
             "Mechanical failure without an insured collision is excluded "
             "from collision_damage coverage under clause C-02.",
+            semantic_assertions=[{
+                "assertion_id": "A-MECHANICAL-EXCLUSION",
+                "text": "Mechanical failure without an insured collision is excluded from collision_damage coverage.",
+                "citation_ids": ["C-02"],
+            }],
         )
 
     # 3. Check required repair evidence.
@@ -246,6 +315,14 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
             0.0, True,
             "Repair evidence is missing or incomplete. Human review is "
             "required under clause C-03.",
+            semantic_assertions=[{
+                "assertion_id": "A-REPAIR-EVIDENCE-REQUIREMENT",
+                "text": (
+                    "The claimant must provide a description of the incident "
+                    "and reasonable evidence of the damage."
+                ),
+                "citation_ids": ["C-03"],
+            }],
         )
 
     # 4a. Score du Fraud Agent : oriente la revue, ne constitue jamais une preuve.
@@ -279,6 +356,11 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
             "Material contradictions were detected between the declared "
             "claim and repair evidence. A fraud review is required under "
             "clause C-04. This is not proof of fraud.",
+            semantic_assertions=[{
+                "assertion_id": "A-FRAUD-REVIEW",
+                "text": "Material contradictions require fraud review and do not by themselves prove fraud.",
+                "citation_ids": ["C-04"],
+            }],
         )
 
     # Ambiguous evidence must not be treated as a clean automatic claim.
@@ -289,6 +371,11 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
             "undetermined", "human_review", "unknown", None, None,
             0.0, True,
             "The available evidence is ambiguous. Human review is required.",
+            semantic_assertions=[{
+                "assertion_id": "A-AMBIGUOUS-EVIDENCE",
+                "text": "Ambiguous or insufficient evidence requires human review.",
+                "citation_ids": ["C-03"],
+            }],
         )
 
     # 5. Verify collision coverage and policy dates.
@@ -313,6 +400,11 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
                 "undetermined", "human_review", "unknown", None, None,
                 0.0, True,
                 "Insufficient policy information to determine coverage.",
+                semantic_assertions=[{
+                    "assertion_id": "A-MISSING-POLICY-INFO",
+                    "text": "Insufficient policy information requires human review.",
+                    "citation_ids": ["C-03"],
+                }],
             )
 
         try:
@@ -324,6 +416,11 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
                 "undetermined", "human_review", "unknown", None, None,
                 0.0, True,
                 "Invalid policy or incident date. Human review is required.",
+                semantic_assertions=[{
+                    "assertion_id": "A-INVALID-DATE",
+                    "text": "Invalid or incomplete date information requires human review.",
+                    "citation_ids": ["C-03"],
+                }],
             )
 
         if start_day > end_day:
@@ -331,6 +428,11 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
                 "undetermined", "human_review", "unknown", None, None,
                 0.0, True,
                 "Policy effective dates are inconsistent. Human review is required.",
+                semantic_assertions=[{
+                    "assertion_id": "A-INCONSISTENT-POLICY-DATES",
+                    "text": "Inconsistent policy date information requires human review.",
+                    "citation_ids": ["C-03"],
+                }],
             )
 
         if not start_day <= incident_day <= end_day:
@@ -339,6 +441,11 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
                 0.95, False,
                 "Incident date falls outside the policy validity period "
                 "under clause C-01.",
+                semantic_assertions=[{
+                    "assertion_id": "A-OUTSIDE-POLICY-PERIOD",
+                    "text": "Coverage applies only when the incident occurs within the policy validity period.",
+                    "citation_ids": ["C-01"],
+                }],
             )
 
         if "collision_damage" not in coverages:
@@ -346,6 +453,11 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
                 "not_covered", "automatic", "low", 0.05, 0,
                 0.95, False,
                 "Collision damage is not included in the policy coverage.",
+                semantic_assertions=[{
+                    "assertion_id": "A-COVERAGE-ABSENT",
+                    "text": "The policy must include collision_damage coverage for collision damage to be covered.",
+                    "citation_ids": ["C-01"],
+                }],
             )
 
         # 6. Calculate the eligible repair amount after the deductible.
@@ -356,6 +468,11 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
                 "undetermined", "human_review", "unknown", None, None,
                 0.0, True,
                 "The declared repair amount is missing. Human review is required.",
+                semantic_assertions=[{
+                    "assertion_id": "A-MISSING-DECLARED-AMOUNT",
+                    "text": "Missing required claim information requires human review.",
+                    "citation_ids": ["C-03"],
+                }],
             )
 
         try:
@@ -371,6 +488,11 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
                 0.0, True,
                 "Repair amount, declared amount or deductible is invalid. "
                 "Human review is required.",
+                semantic_assertions=[{
+                    "assertion_id": "A-INVALID-AMOUNTS",
+                    "text": "Invalid or incomplete claim evidence requires human review.",
+                    "citation_ids": ["C-03"],
+                }],
             )
 
         add_available_fields("estimated_amount_eur", "total_amount_eur", "document_date")
@@ -382,6 +504,53 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
             f"Collision damage is covered. Eligible repair amount: "
             f"{repair_amount_number:.2f} EUR minus deductible "
             f"of {deductible_number:.2f} EUR.",
+            semantic_assertions=[
+                # Atomic source-grounding checks: each assertion is evaluated
+                # against the exact EvidenceStore record that supports it.
+                # The date-range comparison itself is performed deterministically
+                # above; NLI must not be asked to infer it from a single clause.
+                {
+                    "assertion_id": "A-INCIDENT-DATE",
+                    "text": f"Incident date: {incident_date}",
+                    "citation_ids": ["ev-form-incident-date"],
+                },
+                {
+                    "assertion_id": "A-POLICY-EFFECTIVE-FROM",
+                    "text": f"The policy becomes effective on {effective_from}.",
+                    "citation_ids": ["ev-policy-policy-effective-from"],
+                },
+                {
+                    "assertion_id": "A-POLICY-EFFECTIVE-TO",
+                    "text": f"The policy expires on {effective_to}.",
+                    "citation_ids": ["ev-policy-policy-effective-to"],
+                },
+                {
+                    "assertion_id": "A-COLLISION-COVERAGE-INCLUDED",
+                    "text": (
+                        "The policy includes the following coverages: "
+                        + ", ".join(str(item) for item in coverages)
+                        + "."
+                    ),
+                    "citation_ids": ["ev-policy-policy-coverages"],
+                },
+                {
+                    "assertion_id": "A-COLLISION-CLAUSE",
+                    "text": (
+                        "Collision damage is covered when the incident occurs "
+                        "between the policy effective dates and the reported "
+                        "damage is consistent with the declared event."
+                    ),
+                    "citation_ids": ["C-01"],
+                },
+                {
+                    "assertion_id": "A-DEDUCTIBLE",
+                    "text": (
+                        "When a covered claim is accepted, the deductible stated "
+                        "in the policy is subtracted from the eligible repair amount."
+                    ),
+                    "citation_ids": ["C-05"],
+                },
+            ],
         )
 
     # 7. Unsupported incident type.

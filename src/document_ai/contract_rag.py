@@ -31,8 +31,8 @@ from typing import Any
 
 
 CLAUSE_PATTERN = re.compile(
-    r"^##\s+Clause\s+(C-\d+)\s+-\s+(.+?)\s*$",
-    re.MULTILINE,
+      r"^##\s+(?:(?:Clause|Endorsement)\s+)?((?:C|E)-\d+)\s+-\s+(.+?)\s*$",
+    re.MULTILINE | re.IGNORECASE,
 )
 HEADING_PATTERN = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 

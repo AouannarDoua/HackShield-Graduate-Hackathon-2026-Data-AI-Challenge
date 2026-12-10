@@ -61,6 +61,7 @@ def load_policy_information(
     }
 
 
+
 def build_policy_evidence(
     policy_information: dict,
     file_path: str
@@ -80,6 +81,56 @@ def build_policy_evidence(
         "policy_coverages": "coverage",
         "policy_deductible_eur": "deductible_eur"
     }
+
+    evidences = []
+
+    for field, source_field in field_mapping.items():
+        value = policy_information.get(source_field)
+
+        if value is None or value == "":
+            continue
+
+        if field == "policy_id":
+            claim_text = f"The policy identifier is {value}."
+
+        elif field == "policy_effective_from":
+            claim_text = f"The policy becomes effective on {value}."
+
+        elif field == "policy_effective_to":
+            claim_text = f"The policy expires on {value}."
+
+        elif field == "policy_coverages":
+            coverage_text = (
+                ", ".join(str(item) for item in value)
+                if isinstance(value, list)
+                else str(value)
+            )
+            claim_text = (
+                f"The policy includes the following coverages: "
+                f"{coverage_text}."
+            )
+
+        elif field == "policy_deductible_eur":
+            claim_text = f"The policy deductible is {value} EUR."
+
+        else:
+            claim_text = f"{field.replace('_', ' ').capitalize()}: {value}."
+
+        evidences.append({
+            "evidence_id": f"ev-policy-{field.replace('_', '-')}",
+            "source_type": "contract",
+            "source_ref": (
+                f"{path.name}#/{policy_index}/{source_field}"
+            ),
+            "claim": claim_text,
+            "confidence": 1.0,
+            "attributes": {
+                "field": field,
+                "value": value
+            }
+        })
+
+    return evidences
 
     evidences = []
 
