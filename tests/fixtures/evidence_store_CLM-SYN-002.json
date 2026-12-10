@@ -1,0 +1,80 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-11-20.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-20"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#/incident/type",
+      "claim": "Le type d'incident declare est collision : Front impact at low speed.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision",
+        "incident_description": "Front impact at low speed."
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#/estimated_amount_eur",
+      "claim": "Le montant declare est de 4200 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "declared_amount_eur": 4200
+      }
+    },
+    {
+      "evidence_id": "ev-contract-policy-period",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-002",
+      "claim": "La police POL-SYN-AUTO-002 est valable du 2026-01-01 au 2026-12-31.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "deductible_eur": 500
+      }
+    },
+    {
+      "evidence_id": "ev-contract-coverage",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Garanties ['collision_damage', 'theft', 'glass'] ; incident couvert selon C-01.",
+      "confidence": 0.95,
+      "attributes": {
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ],
+        "incident_covered": true,
+        "clause": "C-01"
+      }
+    },
+    {
+      "evidence_id": "ev-image-damage-front-bumper",
+      "source_type": "image",
+      "source_ref": "damage-front-bumper.svg",
+      "claim": "Les metadonnees de l'image synthetique damage-front-bumper.svg indiquent : Vehicule vu de face avec un pare-chocs intact.",
+      "confidence": 0.6,
+      "attributes": {
+        "status": "synthetic_metadata",
+        "method": "svg-metadata",
+        "model_prediction": false,
+        "file_name": "damage-front-bumper.svg",
+        "svg_desc": "Vehicule vu de face avec un pare-chocs intact.",
+        "damage_described": false
+      }
+    }
+  ]
+}
