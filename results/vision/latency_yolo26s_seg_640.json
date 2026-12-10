@@ -1,0 +1,24 @@
+{
+  "n_images": 100,
+  "seed": 42,
+  "device": "NVIDIA RTX A3000 12GB Laptop GPU",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cold_start_ms": 221.6445,
+  "agent_per_image": {
+    "mean_ms": 30.491,
+    "p50_ms": 30.15,
+    "p95_ms": 44.625,
+    "max_ms": 52.2
+  },
+  "model_inference_only": {
+    "mean_ms": 23.167,
+    "p50_ms": 22.7,
+    "p95_ms": 32.91,
+    "max_ms": 47.1
+  },
+  "statuses": {
+    "analyzed": 92,
+    "no_damage_detected": 8
+  },
+  "note": "Mesure sur la machine de developpement, une image a la fois (batch 1)."
+}

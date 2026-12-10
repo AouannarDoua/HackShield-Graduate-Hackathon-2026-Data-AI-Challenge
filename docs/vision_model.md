@@ -64,6 +64,22 @@ Reprise de 10 epoques a 1024 px depuis `best.pt` (640), batch 8, graine 42, dure
 - **Decision : on garde le modele 640.** Precision equivalente, inference environ 2,5 fois moins
   couteuse (2,56 fois plus de pixels a 1024). Un entrainement long a 1024 reste une piste non testee.
 
+## Evaluation reproductible et latence
+
+`python -m src.vision.evaluate` relance la validation et ecrit `results/vision/metrics_yolo26s_seg_640.json`
+et `results/vision/latency_yolo26s_seg_640.json` (fichiers JSON sans image).
+
+- Metriques relancees : box mAP50 0.512 / mAP50-95 0.329, mask mAP50 0.484 / mAP50-95 0.275
+  (ecart de 0.001 avec la fin d'entrainement, du a un batch de validation different).
+- Latence du Vision Agent complet (lecture + decodage complet + inference + preuve), 100 photos de validation
+  tirees au hasard (graine 42), batch 1, RTX A3000 Laptop : **moyenne 30 ms, p50 30 ms, p95 45 ms, max 52 ms**.
+  Modele seul : moyenne 23 ms, p95 33 ms.
+- Demarrage a froid : 5,1 s au premier appel d'un processus neuf (chargement des poids et initialisation
+  CUDA). Le script mesure 0,2 s car CUDA est deja initialise par la validation qui precede.
+- Sur ces 100 photos, toutes annotees avec au moins un dommage, **8 n'ont aucune detection** au seuil 0.25 :
+  taux d'images avec au moins une detection de 92 %. Ces 8 cas sont des faux negatifs au niveau image,
+  ce qui confirme que "aucun dommage detecte" ne doit pas etre lu comme une absence de dommage.
+
 ## Lecture des resultats
 
 - Les dommages grands et visuellement nets (vitre brisee, piece manquante) sont bien reconnus.
