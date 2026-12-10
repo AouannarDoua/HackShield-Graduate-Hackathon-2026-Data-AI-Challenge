@@ -327,20 +327,69 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
 
     # 4a. Score du Fraud Agent : oriente la revue, ne constitue jamais une preuve.
     if agent_risk in {"high", "medium"}:
-        add_available_fields(
-            "incident_date", "estimated_amount_eur", "total_amount_eur", "document_date"
-        )
-        add_agent_signal_citations()
-        add_clause_citation("C-01")
-        add_clause_citation("C-04")
-        fraud_signals.extend(str(s) for s in fraud_block.get("signals", []))
-        route = "fraud_review" if agent_risk == "high" else "human_review"
-        return make_result(
-            "undetermined", route, agent_risk, agent_score, None,
-            0.0, True,
-            f"The Fraud Agent scored {agent_score} ({agent_risk}) from cited contradictions. "
-            "A review is required under clause C-04. This is not proof of fraud.",
-        )
+            add_available_fields(
+                "incident_date",
+                "estimated_amount_eur",
+                "total_amount_eur",
+                "document_date",
+            )
+            add_agent_signal_citations()
+            add_clause_citation("C-01")
+            add_clause_citation("C-04")
+
+            fraud_signals.extend(
+                str(s) for s in fraud_block.get("signals", [])
+            )
+
+            # Build atomic, source-grounded assertions for NLI validation.
+            evidence_by_id = {
+                item.get("evidence_id"): item
+                for item in evidence_store.get("evidences", [])
+                if isinstance(item, dict)
+            }
+
+            semantic_assertions = []
+
+            for detail in fraud_block.get("signal_details", []):
+                for evidence_id in detail.get("evidence_ids", []):
+                    evidence = evidence_by_id.get(evidence_id)
+
+                    if not evidence:
+                        continue
+
+                    source_claim = evidence.get("claim")
+
+                    if not isinstance(source_claim, str) or not source_claim.strip():
+                        continue
+
+                    semantic_assertions.append({
+                         "assertion_id": f"A-SOURCE-{evidence_id}",
+                         "text": source_claim,
+                         "citation_ids": [evidence_id],
+                    })
+
+            route = (
+                "fraud_review"
+                if agent_risk == "high"
+                else "human_review"
+            )
+
+            return make_result(
+                "undetermined",
+                route,
+                agent_risk,
+                agent_score,
+                None,
+                0.0,
+                True,
+                (
+                    f"The Fraud Agent scored {agent_score} ({agent_risk}) "
+                    "from cited contradictions. "
+                    "A review is required under clause C-04. "
+                    "This is not proof of fraud."
+                ),
+                semantic_assertions=semantic_assertions,
+            )
 
     # 4b. Material contradictions trigger fraud review, not a fraud finding.
     if incident_type == "collision" and consistency_status == "inconsistent":

@@ -27,11 +27,13 @@ from policy_extractor import (
     load_policy_information,
     build_policy_evidence,
 )
-
-from contract_rag import (
-    retrieve_clauses,
-    build_contract_evidence,
+from contract_rag_relationships import (
+    retrieve_clauses_with_relationships,
+    build_relationship_aware_contract_evidence,
 )
+
+
+
 
 from evidence_validator import validate_evidence_store
 from decision_engine import decide_claim
@@ -345,6 +347,10 @@ def build_claim_evidence_store(
 
             report["vision"]["errors"].append(error)
             report["processing_errors"].append(error)
+    # Backward-compatible aliases: available even when there are no images.
+    report["vision_errors"] = report["vision"]["errors"]
+    report["vision_latency_ms"] = report["vision"]["latency_ms"]
+
 
     # --------------------------------------------------------
     # 3. LOAD POLICY INFORMATION
@@ -482,22 +488,22 @@ def build_claim_evidence_store(
     # 8. RETRIEVE CONTRACT CLAUSES
     # --------------------------------------------------------
 
-    clauses = retrieve_clauses(
+    retrieved_clauses = retrieve_clauses_with_relationships(
         query=query,
         contract_path=str(CONTRACT_PATH),
         top_k=2,
     )
 
-    if not clauses:
-
+    if not retrieved_clauses:
         raise RuntimeError(
             f"No contract clauses retrieved for {claim['claim_id']}"
         )
 
-    contract_evidences = build_contract_evidence(
-        retrieved_clauses=clauses,
-        contract_path=str(CONTRACT_PATH),
+    contract_evidences = build_relationship_aware_contract_evidence(
+        retrieved_clauses,
+        str(CONTRACT_PATH),
     )
+
 
     # --------------------------------------------------------
     # 9. COMBINE ALL EVIDENCE
@@ -554,8 +560,7 @@ def build_claim_evidence_store(
         fraud_consistency,
     )
 
-    return store, report, clauses
-
+    return store, report, retrieved_clauses
 
 # ============================================================
 # JSON UTILITIES
