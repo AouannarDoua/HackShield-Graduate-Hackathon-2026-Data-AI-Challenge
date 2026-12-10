@@ -1,0 +1,93 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-11-28.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-28"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#/incident/type",
+      "claim": "Le type d'incident declare est mechanical_failure : Engine failure without a collision.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "mechanical_failure",
+        "incident_description": "Engine failure without a collision."
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#/estimated_amount_eur",
+      "claim": "Le montant declare est de 3100 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "declared_amount_eur": 3100
+      }
+    },
+    {
+      "evidence_id": "ev-contract-policy-period",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-004",
+      "claim": "La police POL-SYN-AUTO-004 est valable du 2026-01-01 au 2026-12-31.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "deductible_eur": 0
+      }
+    },
+    {
+      "evidence_id": "ev-contract-coverage",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-02",
+      "claim": "Garanties ['third_party_liability'] ; incident non couvert selon C-02.",
+      "confidence": 0.95,
+      "attributes": {
+        "coverage": [
+          "third_party_liability"
+        ],
+        "incident_covered": false,
+        "clause": "C-02"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "Le devis de reparation indique un montant de 1850 EUR TTC.",
+      "confidence": 0.99,
+      "attributes": {
+        "estimate_amount_eur": 1850
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "Le devis est date du 2026-11-18.",
+      "confidence": 0.99,
+      "attributes": {
+        "estimate_date": "2026-11-18"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Zone",
+      "claim": "Le devis porte sur l'aile avant gauche et la portiere avant gauche.",
+      "confidence": 0.99,
+      "attributes": {
+        "estimate_zone": "aile avant gauche et portiere avant gauche"
+      }
+    }
+  ]
+}

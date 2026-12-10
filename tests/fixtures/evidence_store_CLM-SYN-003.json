@@ -1,0 +1,108 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claims.json#/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-11-25.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_date": "2026-11-25"
+      }
+    },
+    {
+      "evidence_id": "ev-form-incident-type",
+      "source_type": "form",
+      "source_ref": "claims.json#/incident/type",
+      "claim": "Le type d'incident declare est collision : Major damage reported after an alleged overnight incident.",
+      "confidence": 1.0,
+      "attributes": {
+        "incident_type": "collision",
+        "incident_description": "Major damage reported after an alleged overnight incident."
+      }
+    },
+    {
+      "evidence_id": "ev-form-declared-amount",
+      "source_type": "form",
+      "source_ref": "claims.json#/estimated_amount_eur",
+      "claim": "Le montant declare est de 9800 EUR.",
+      "confidence": 1.0,
+      "attributes": {
+        "declared_amount_eur": 9800
+      }
+    },
+    {
+      "evidence_id": "ev-contract-policy-period",
+      "source_type": "contract",
+      "source_ref": "policies.json#POL-SYN-AUTO-003",
+      "claim": "La police POL-SYN-AUTO-003 est valable du 2026-06-01 au 2026-12-31.",
+      "confidence": 1.0,
+      "attributes": {
+        "effective_from": "2026-06-01",
+        "effective_to": "2026-12-31",
+        "deductible_eur": 750
+      }
+    },
+    {
+      "evidence_id": "ev-contract-coverage",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Garanties ['collision_damage'] ; incident couvert selon C-01.",
+      "confidence": 0.95,
+      "attributes": {
+        "coverage": [
+          "collision_damage"
+        ],
+        "incident_covered": true,
+        "clause": "C-01"
+      }
+    },
+    {
+      "evidence_id": "ev-image-damage-left-side",
+      "source_type": "image",
+      "source_ref": "damage-left-side.svg",
+      "claim": "Les metadonnees de l'image synthetique damage-left-side.svg indiquent : Vehicule vu de cote avec une zone rouge sur la portiere avant gauche.",
+      "confidence": 0.6,
+      "attributes": {
+        "status": "synthetic_metadata",
+        "method": "svg-metadata",
+        "model_prediction": false,
+        "file_name": "damage-left-side.svg",
+        "svg_desc": "Vehicule vu de cote avec une zone rouge sur la portiere avant gauche.",
+        "damage_described": true
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "Le devis de reparation indique un montant de 1850 EUR TTC.",
+      "confidence": 0.99,
+      "attributes": {
+        "estimate_amount_eur": 1850
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-date",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Date du devis",
+      "claim": "Le devis est date du 2026-11-18.",
+      "confidence": 0.99,
+      "attributes": {
+        "estimate_date": "2026-11-18"
+      }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-zone",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Zone",
+      "claim": "Le devis porte sur l'aile avant gauche et la portiere avant gauche.",
+      "confidence": 0.99,
+      "attributes": {
+        "estimate_zone": "aile avant gauche et portiere avant gauche"
+      }
+    }
+  ]
+}
