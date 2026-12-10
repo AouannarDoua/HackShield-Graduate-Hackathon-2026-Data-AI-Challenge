@@ -348,7 +348,18 @@ def decide_claim(evidence_store: dict, contract_path: str) -> dict:
                 if isinstance(item, dict)
             }
 
-            semantic_assertions = []
+            semantic_assertions = [
+                {
+                    "assertion_id": "A-FRAUD-REVIEW-RULE",
+                    "text": (
+                        "Material contradictions between the declared date, "
+                        "the damage description, the repair estimate and "
+                        "available history require a fraud review. "
+                        "A fraud signal is not, by itself, proof of fraud."
+                    ),
+                    "citation_ids": ["C-04"],
+                }
+            ]
 
             for detail in fraud_block.get("signal_details", []):
                 for evidence_id in detail.get("evidence_ids", []):
