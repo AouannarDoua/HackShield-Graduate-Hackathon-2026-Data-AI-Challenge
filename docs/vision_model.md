@@ -8,8 +8,10 @@
 - Apres nettoyage : 11 369 images / 29 590 polygones (train), 2 272 images / 5 931 polygones (val).
 - 7 classes : `tray_son` rayure peinture, `mop_lom` bosse, `rach` dechirure/fissure, `mat_bo_phan` piece manquante,
   `be_den` feu/phare casse, `thung` perforation, `vo_kinh` vitre brisee.
-- Quelques JPEG sont tronques : Ultralytics les ignore ou les lit partiellement (avertissements
-  `Corrupt JPEG data`). `PIL.Image.verify()` ne les detecte pas : seul un decodage complet le fait.
+- **16 JPEG tronques** (14 en train : 11 369 images converties, 11 355 utilisees ; 2 en validation :
+  2 272 -> 2 270), ignores par Ultralytics. D'autres images declenchent `Corrupt JPEG data` mais restent
+  lisibles. `PIL.Image.verify()` ne les detecte pas (le notebook concluait a tort "0 image corrompue") :
+  seul un decodage complet le fait, ce que fait le Vision Agent.
 
 ## Entrainement
 
