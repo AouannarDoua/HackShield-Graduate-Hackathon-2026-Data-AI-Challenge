@@ -24,7 +24,7 @@ Le kit du hackathon reste disponible : [BRIEF.md](BRIEF.md), [ARCHITECTURE.md](A
 | Latence par dossier (pipeline complet, 16 cas) | moyenne 15 ms, p95 34 ms (CPU, images SVG) | `results/benchmark/benchmark.md` |
 | Latence Vision Agent sur photo reelle | moyenne 30 ms, p95 45 ms (RTX A3000) ; demarrage a froid 5,1 s | `results/vision/latency_*.json` |
 | Cout | 0 EUR par dossier : aucune API payante, tout tourne en local | |
-| Tests automatises | 110 tests (`pytest`) | |
+| Tests automatises | 112 tests (`pytest`) | |
 
 Limite principale : les 16 cas derivent des 4 cas de developpement. Ils mesurent la robustesse aux pannes et
 aux contradictions, **pas la generalisation** a de vrais dossiers (voir [Limites](#limites)).
@@ -73,7 +73,10 @@ python -m src.evaluation.benchmark
 # 3. Tests automatises
 python -m pytest -q
 
-# 4. Agents seuls
+# 4. Interface de demonstration (navigateur, http://localhost:8501)
+streamlit run app/streamlit_app.py
+
+# 5. Agents seuls
 python -m src.agents.vision_agent --claim data/synthetic-dataset/claims.json --claim-id CLM-SYN-001
 python -m src.agents.fraud_agent tests/fixtures/evidence_store_CLM-SYN-003.json
 python -m src.vision.evaluate          # re-evaluation YOLO (necessite VehiDE en local)
@@ -166,7 +169,8 @@ src/agents/        Vision Agent, Fraud Agent
 src/vision/        conversion VehiDE -> YOLO, evaluation du modele
 src/document_ai/   extraction, RAG contractuel, validateurs, orchestrateur, moteur de decision
 src/evaluation/    benchmark du pipeline complet (cas officiels + perturbations)
-tests/             110 tests (agents, RAG, validateurs, integration, perturbations, arbitre aveugle)
+app/               interface Streamlit branchee sur le pipeline reel
+tests/             112 tests (agents, RAG, validateurs, integration, perturbations, arbitre aveugle)
 notebooks/         exploration VehiDE et benchmark fraude (sorties sans photo)
 docs/              choix techniques, resultats et limites par composant
 results/           decisions, EvidenceStores, benchmark, metriques vision (JSON, sans image)
@@ -195,7 +199,8 @@ sorties du notebook VehiDE sont effacees. Aucune cle API n'est utilisee.
   aux images SVG du kit, analysees par leurs metadonnees (`model_prediction: false`).
 - Les poids des regles de fraude R1 a R3 sont fixes par jugement metier, sans donnees etiquetees au format VeriClaim ;
   pas d'historique client.
-- Non realise : modalite audio, portail de revue humaine, lettre de sortie generee, tableau de bord.
+- Non realise : modalite audio, saisie de la decision par l'humain dans l'interface, lettre de sortie generee.
+  L'interface Streamlit affiche dossiers, preuves, scores et decisions, mais un humain ne peut pas encore y trancher.
 
 ## Equipe OUTLYNX
 
