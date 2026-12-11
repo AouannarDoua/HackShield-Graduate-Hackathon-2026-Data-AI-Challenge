@@ -66,6 +66,38 @@ Reprise de 10 epoques a 1024 px depuis `best.pt` (640), batch 8, graine 42, dure
 - **Decision : on garde le modele 640.** Precision equivalente, inference environ 2,5 fois moins
   couteuse (2,56 fois plus de pixels a 1024). Un entrainement long a 1024 reste une piste non testee.
 
+## Experience : modele plus grand (YOLO26m-seg)
+
+Hypothese : un modele plus grand (version m, plus de parametres que la version s) apprend mieux les
+dommages fins. Entrainement a 640 px, batch 12, graine 42, depuis les poids COCO `yolo26m-seg.pt`.
+
+| Modele | Epoques | Duree | Box mAP50 | Box mAP50-95 | Mask mAP50 | Mask mAP50-95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **yolo26s_seg_640** (retenu) | 35 | 5,2 h | **0.513** | **0.329** | **0.485** | **0.276** |
+| yolo26m_seg_640 | 8 | 5,2 h | 0.435 | 0.264 | 0.408 | 0.220 |
+| yolo26m_seg_640_ft (reprise depuis `last.pt`, arretee a 15 / 25) | 8 + 15 | 7,7 h | 0.473 | 0.292 | 0.446 | 0.243 |
+
+- Le premier run etait limite a 6,5 h (`time=6.5`) : Ultralytics a reduit le nombre d'epoques prevu, et le PC
+  a ralenti (mise en veille, temperature). La reprise a ete arretee manuellement a l'epoque 15 sur 25.
+- Apres 23 epoques au total, le modele m reste sous le modele s a 35 epoques (box mAP50 0.473 contre 0.513).
+  La courbe monte encore : la comparaison ne prouve pas que m serait moins bon avec un entrainement complet.
+- La reprise redemarre un calendrier de taux d'apprentissage (echauffement compris) : ce n'est pas l'equivalent
+  d'un entrainement continu de 23 epoques.
+- **Decision : on garde yolo26s_seg_640.** Meilleure precision mesuree, inference plus rapide, et le temps
+  restant ne permettait pas un entrainement complet du modele m.
+
+## Courbes du modele retenu
+
+Graphiques produits par Ultralytics sur la validation VehiDE (aucune photo du dataset) :
+
+| Courbes d'entrainement | Matrice de confusion normalisee |
+| --- | --- |
+| ![Courbes d'entrainement](figures/yolo26s_seg_640_results.png) | ![Matrice de confusion](figures/yolo26s_seg_640_confusion_matrix_normalized.png) |
+
+![Courbe F1 selon le seuil (boites)](figures/yolo26s_seg_640_BoxF1_curve.png)
+
+La courbe F1 donne le seuil du Vision Agent : F1 maximal 0.54 a une confiance de 0.29 (docs/vision_agent.md).
+
 ## Evaluation reproductible et latence
 
 `python -m src.vision.evaluate` relance la validation et ecrit `results/vision/metrics_yolo26s_seg_640.json`
@@ -78,7 +110,7 @@ et `results/vision/latency_yolo26s_seg_640.json` (fichiers JSON sans image).
   Modele seul : moyenne 23 ms, p95 33 ms.
 - Demarrage a froid : 5,1 s au premier appel d'un processus neuf (chargement des poids et initialisation
   CUDA). Le script mesure 0,2 s car CUDA est deja initialise par la validation qui precede.
-- Sur ces 100 photos, toutes annotees avec au moins un dommage, **8 n'ont aucune detection** au seuil 0.25 :
+- Sur ces 100 photos, toutes annotees avec au moins un dommage, **8 n'ont aucune detection** au seuil 0.25 (seuil par defaut d'Ultralytics, mesure faite avant le choix de 0.29) :
   taux d'images avec au moins une detection de 92 %. Ces 8 cas sont des faux negatifs au niveau image,
   ce qui confirme que "aucun dommage detecte" ne doit pas etre lu comme une absence de dommage.
 
