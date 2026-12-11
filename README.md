@@ -4,6 +4,14 @@ VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le sy
 
 Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
 
+## Documentation de l'equipe OUTLYNX
+
+Notre equipe a developpe une implementation de VeriClaim avec une chaine de traitement multimodale, des agents specialises, un EvidenceStore traceable, un moteur de decision et une interface de demonstration.
+
+Pour consulter notre architecture, nos choix techniques, les instructions d'installation et d'execution, les resultats d'evaluation, les limites et la repartition des contributions :
+
+**[Consulter la documentation technique OUTLYNX](README_OUTLYNX.md)**
+
 ## Demarrage rapide
 
 1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
@@ -40,8 +48,6 @@ Le projet recommande **VehiDE** pour l'analyse des dommages automobiles. Il cont
 Les images ne sont pas incluses dans GitHub en raison de leur taille ; chaque equipe les telecharge localement.
 
 Le pack de cas synthetiques inclut aussi des declarations, polices, clauses de contrat et resultats attendus pour tester le flux complet : [data/synthetic-dataset/README.md](data/synthetic-dataset/README.md).
-
-
 
 ## Principes non negociables
 

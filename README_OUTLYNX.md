@@ -4,6 +4,8 @@ Prototype de tri et d'arbitrage de sinistres automobiles (AXA HackShield Graduat
 Un dossier (formulaire, devis, photos) est transforme en **EvidenceStore** structure, puis en decision
 `covered` / `not_covered` / `undetermined`, routage `automatic` / `human_review` / `fraud_review`,
 score de risque de fraude explicable et citations verifiees (preuves `ev-*` et clauses `C-XX`).
+Un generateur deterministe produit egalement un projet de courrier adapte a la decision et au routage,
+previsualisable et telechargeable au format TXT apres validation humaine.
 
 > Prototype de recherche sur donnees synthetiques. Aucune decision d'assurance reelle, aucune donnee personnelle.
 > Un score de fraude n'est jamais une preuve de fraude : il oriente vers un humain.
@@ -25,6 +27,7 @@ Le kit du hackathon reste disponible : [BRIEF.md](BRIEF.md), [ARCHITECTURE.md](A
 | Latence Vision Agent sur photo reelle | moyenne 30 ms, p95 45 ms (RTX A3000) ; demarrage a froid 5,1 s | `results/vision/latency_*.json` |
 | Cout | 0 EUR par dossier : aucune API payante, tout tourne en local | |
 | Audio Agent (Whisper small local, 3 declarations fictives) | WER 0,0 ; faits extraits 12/12 ; 2,3 s par clip sur CPU (voix de synthese claire, non representatif d'appels reels) | [docs/audio_agent.md](docs/audio_agent.md) |
+| Projet de lettre | 3 modeles deterministes (prise en charge, non-couverture, examen complementaire), en brouillon TXT | `src/document_ai/letter_generator.py` ; aucun envoi automatique |
 | Tests automatises | 127 tests (`pytest`) | |
 
 Limite principale : les 16 cas derivent des 4 cas de developpement. Ils mesurent la robustesse aux pannes et
@@ -87,6 +90,11 @@ python -m src.agents.fraud_agent tests/fixtures/evidence_store_CLM-SYN-003.json
 python -m src.vision.evaluate          # re-evaluation YOLO (necessite VehiDE en local)
 ```
 
+L'interface Streamlit propose trois vues : `Dossiers (pipeline complet)`, `Photo (Vision Agent)` et
+`Audio (Audio Agent)`. Dans la vue Dossiers, l'onglet `Projet de lettre` genere un brouillon a partir
+de la decision structuree, permet de le previsualiser et de le telecharger en TXT. Le document porte
+explicitement la mention de validation humaine et n'est jamais envoye automatiquement.
+
 Options du RAG (desactivees par defaut, modeles telecharges depuis Hugging Face a la premiere utilisation) :
 `RAG_ENABLE_DENSE=true` (encodage dense), `RAG_ENABLE_RERANKER=true` (reordonnanceur),
 `RAG_ENABLE_NLI=true` (verification semantique des citations, `facebook/bart-large-mnli`).
@@ -118,6 +126,10 @@ claim.json + pieces jointes
         |-- citation invalide -> decision rejetee, revue humaine, erreur visible
         v
   Decision JSON : decision, route, fraud_score, signaux, citations, confiance, explication
+        |
+  Generateur deterministe de courrier (selon decision et routage)
+        |
+  Brouillon TXT : previsualisation et telechargement ; validation humaine obligatoire
 ```
 
 | Composant | Partie deterministe / probabiliste | Documentation |
@@ -129,6 +141,7 @@ claim.json + pieces jointes
 | Audio Agent | **probabiliste** (Whisper) pour la transcription ; extraction des faits par regles ; jamais le ton ni l'emotion | [docs/audio_agent.md](docs/audio_agent.md) |
 | Fraud Agent | deterministe : regles ponderees, pas de modele ML (justifie par benchmark) | [docs/fraud_agent.md](docs/fraud_agent.md) |
 | Validateur de citations | deterministe, rejette toute citation absente | `src/document_ai/citation_validator.py` |
+| Generateur de lettres | deterministe : trois modeles de brouillon selon la decision et le routage | `src/document_ai/letter_generator.py` |
 
 ### Cas obligatoirement transmis a un humain
 
@@ -175,9 +188,9 @@ niveaux qui echoue en mode ferme.
 src/agents/        Vision Agent, Audio Agent, Fraud Agent
 src/audio/         generation des declarations audio fictives (synthese vocale)
 src/vision/        conversion VehiDE -> YOLO, evaluation du modele
-src/document_ai/   extraction, RAG contractuel, validateurs, orchestrateur, moteur de decision
+src/document_ai/   extraction, RAG contractuel, validateurs, orchestrateur, moteur de decision, generateur de lettres
 src/evaluation/    benchmark du pipeline complet (cas officiels + perturbations)
-app/               interface Streamlit branchee sur le pipeline reel
+app/               interface Streamlit : dossiers, photo, audio et projet de lettre
 tests/             127 tests (agents, RAG, validateurs, integration, perturbations, arbitre aveugle)
 notebooks/         exploration VehiDE et benchmark fraude (sorties sans photo)
 docs/              choix techniques, resultats et limites par composant
@@ -210,12 +223,16 @@ sorties du notebook VehiDE sont effacees. Aucune cle API n'est utilisee.
 - Les poids des regles de fraude R1 a R3 sont fixes par jugement metier, sans donnees etiquetees au format VeriClaim ;
   pas d'historique client.
 - Audio : 3 declarations fictives en voix de synthese claire ; aucune mesure sur de vraies declarations.
-- Non realise : saisie de la decision par l'humain dans l'interface, lettre de sortie generee.
-  L'interface Streamlit affiche dossiers, preuves, scores et decisions, mais un humain ne peut pas encore y trancher.
+- La saisie et la validation manuelles d'une decision finale par un gestionnaire directement dans
+  l'interface ne sont pas implementees : Streamlit permet de consulter les dossiers, preuves, scores
+  et decisions, mais le gestionnaire ne peut pas encore y modifier ou arbitrer la decision.
+- La generation d'un projet de courrier est implementee pour trois situations (prise en charge,
+  non-couverture et examen complementaire). Le document reste un brouillon a verifier et valider
+  par un gestionnaire ; aucun courrier n'est envoye automatiquement et aucun paiement n'est declenche.
 
-## Equipe OUTLYNX
+## Équipe OUTLYNX
 
-| Membre | Perimetre |
-| --- | --- |
-| Doua Aouannar | Computer Vision (VehiDE, YOLO, Vision Agent), fraude (exploration, benchmark ML, Fraud Agent), benchmark du pipeline, integration |
-| Imane Berrada | Document AI (extraction, OCR), RAG contractuel, validation des citations, moteur de decision |
+| Membre | Périmètre |
+|---|---|
+| Doua Aouannar | **Computer Vision** : exploration du dataset VehiDE, préparation des données, entraînement et évaluation de YOLO26s-seg, développement du Vision Agent. **Fraude** : exploration des données, benchmark de modèles ML et développement du Fraud Agent à base de règles explicables. Benchmark du pipeline, intégration des agents et contribution à l'intégration globale de l'application. |
+| Imane Berrada | **Document AI** : extraction des formulaires et documents, OCR des PDF scannés, construction et validation de l'EvidenceStore et traçabilité des preuves. **RAG contractuel** : recherche BM25, gestion des relations entre clauses et récupération des éléments du contrat. **Validation** : contrôle des citations (référence, provenance et contenu), vérification sémantique avec NLI et validation du support décisionnel. Développement du moteur de décision déterministe et du générateur de projets de courrier. |
