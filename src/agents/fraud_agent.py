@@ -59,6 +59,9 @@ class Signal:
     evidence_ids: list[str]
     weight: float
     clause: str = "C-04"
+    # True : deux preuves se contredisent (C-04). False : simple indicateur de risque (ex. R4),
+    # qui compte dans le score mais ne rend pas le dossier "inconsistent".
+    contradiction: bool = True
 
     def as_text(self) -> str:
         return f"[{self.rule_id}] {self.description} (preuves : {', '.join(self.evidence_ids)})"
@@ -183,7 +186,8 @@ class FraudAgent:
         if incident_date and effective_from and incident_date == effective_from:
             signals.append(Signal("R4-SINISTRE-JOUR-SOUSCRIPTION",
                                   "Le sinistre survient le jour de la prise d'effet de la police.",
-                                  [ev_incident, ev_period], W_INCIDENT_ON_POLICY_START))
+                                  [ev_incident, ev_period], W_INCIDENT_ON_POLICY_START,
+                                  contradiction=False))
 
         # --- Coherence hors fraude : periode de garantie (relevant de la couverture, C-01)
         if incident_date and effective_from and effective_to and not (effective_from <= incident_date <= effective_to):
@@ -225,7 +229,8 @@ class FraudAgent:
 
         if signals:
             issues += [s.as_text() for s in signals]
-        status = "inconsistent" if signals else ("ambiguous" if ambiguous else "consistent")
+        contradictions = [s for s in signals if s.contradiction]
+        status = "inconsistent" if contradictions else ("ambiguous" if ambiguous else "consistent")
 
         # Toute preuve citee doit exister dans l'EvidenceStore
         cited = {i for s in signals for i in s.evidence_ids}

@@ -10,7 +10,8 @@
             "confidence": 1.0,
             "attributes": {
                 "field": "incident_date",
-                "value": "2026-11-17"
+                "value": "2026-11-17",
+                "incident_date": "2026-11-17"
             }
         },
         {
@@ -21,7 +22,9 @@
             "confidence": 1.0,
             "attributes": {
                 "field": "estimated_amount_eur",
-                "value": 1850
+                "value": 1850,
+                "estimated_amount_eur": 1850,
+                "declared_amount_eur": 1850
             }
         },
         {
@@ -32,7 +35,8 @@
             "confidence": 1.0,
             "attributes": {
                 "field": "incident_type",
-                "value": "collision"
+                "value": "collision",
+                "incident_type": "collision"
             }
         },
         {
@@ -45,7 +49,8 @@
                 "field": "total_amount_eur",
                 "value": 1850.0,
                 "original_attachment": "../sample-claim/repair-estimate.txt",
-                "converted_from": "C:\\Users\\DOUA__AOUANNAR__\\Documents\\HackShield_2026_OUTLYNX\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\sample-claim\\repair-estimate.txt",
+                "estimate_amount_eur": 1850.0,
+                "converted_from": "data/sample-claim/repair-estimate.txt",
                 "conversion_verified": true
             }
         },
@@ -59,109 +64,27 @@
                 "field": "document_date",
                 "value": "2026-11-18",
                 "original_attachment": "../sample-claim/repair-estimate.txt",
-                "converted_from": "C:\\Users\\DOUA__AOUANNAR__\\Documents\\HackShield_2026_OUTLYNX\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\sample-claim\\repair-estimate.txt",
+                "estimate_date": "2026-11-18",
+                "converted_from": "data/sample-claim/repair-estimate.txt",
                 "conversion_verified": true
             }
         },
         {
-            "evidence_id": "ev-policy-policy-id",
-            "source_type": "contract",
-            "source_ref": "policies.json#/0/policy_id",
-            "claim": "policy_id: POL-SYN-AUTO-001",
-            "confidence": 1.0,
+            "evidence_id": "ev-document-3c94ce92f5bb-damaged-areas",
+            "source_type": "pdf",
+            "source_ref": "data/sample-claim/repair-estimate.pdf#damaged_areas",
+            "claim": "Repair estimate damaged areas: ['aile avant gauche', 'portiere avant gauche']",
+            "confidence": 0.95,
             "attributes": {
-                "field": "policy_id",
-                "value": "POL-SYN-AUTO-001"
-            }
-        },
-        {
-            "evidence_id": "ev-policy-policy-effective-from",
-            "source_type": "contract",
-            "source_ref": "policies.json#/0/effective_from",
-            "claim": "policy_effective_from: 2026-01-01",
-            "confidence": 1.0,
-            "attributes": {
-                "field": "policy_effective_from",
-                "value": "2026-01-01"
-            }
-        },
-        {
-            "evidence_id": "ev-policy-policy-effective-to",
-            "source_type": "contract",
-            "source_ref": "policies.json#/0/effective_to",
-            "claim": "policy_effective_to: 2026-12-31",
-            "confidence": 1.0,
-            "attributes": {
-                "field": "policy_effective_to",
-                "value": "2026-12-31"
-            }
-        },
-        {
-            "evidence_id": "ev-policy-policy-coverages",
-            "source_type": "contract",
-            "source_ref": "policies.json#/0/coverage",
-            "claim": "policy_coverages: ['collision_damage', 'theft', 'glass']",
-            "confidence": 1.0,
-            "attributes": {
-                "field": "policy_coverages",
+                "field": "damaged_areas",
                 "value": [
-                    "collision_damage",
-                    "theft",
-                    "glass"
-                ]
-            }
-        },
-        {
-            "evidence_id": "ev-policy-policy-deductible-eur",
-            "source_type": "contract",
-            "source_ref": "policies.json#/0/deductible_eur",
-            "claim": "policy_deductible_eur: 300",
-            "confidence": 1.0,
-            "attributes": {
-                "field": "policy_deductible_eur",
-                "value": 300
-            }
-        },
-        {
-            "evidence_id": "ev-contract-c-05",
-            "source_type": "contract",
-            "source_ref": "C:/Users/DOUA__AOUANNAR__/Documents/HackShield_2026_OUTLYNX/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-05",
-            "claim": "C-05 - Deductible: When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
-            "confidence": 1.0,
-            "attributes": {
-                "clause_id": "C-05",
-                "title": "Deductible",
-                "retrieval_score": 0.00819672131147541,
-                "retrieval_method": "bm25_ranked",
-                "section_path": [
-                    "Synthetic Auto Policy"
+                    "aile avant gauche",
+                    "portiere avant gauche"
                 ],
-                "source_start_line": 19,
-                "source_end_line": 20,
-                "bm25_score": 3.912535974492319,
-                "bm25_rank": 1,
-                "hybrid_score": 0.00819672131147541
-            }
-        },
-        {
-            "evidence_id": "ev-contract-c-01",
-            "source_type": "contract",
-            "source_ref": "C:/Users/DOUA__AOUANNAR__/Documents/HackShield_2026_OUTLYNX/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-01",
-            "claim": "C-01 - Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
-            "confidence": 1.0,
-            "attributes": {
-                "clause_id": "C-01",
-                "title": "Collision damage",
-                "retrieval_score": 0.008064516129032258,
-                "retrieval_method": "bm25_ranked",
-                "section_path": [
-                    "Synthetic Auto Policy"
-                ],
-                "source_start_line": 3,
-                "source_end_line": 6,
-                "bm25_score": 2.4209339026282435,
-                "bm25_rank": 2,
-                "hybrid_score": 0.008064516129032258
+                "original_attachment": "../sample-claim/repair-estimate.txt",
+                "estimate_zone": "aile avant gauche, portiere avant gauche",
+                "converted_from": "data/sample-claim/repair-estimate.txt",
+                "conversion_verified": true
             }
         },
         {
@@ -179,19 +102,140 @@
                 "svg_desc": "Vehicule vu de cote avec une zone rouge sur la portiere avant gauche.",
                 "damage_described": true
             }
+        },
+        {
+            "evidence_id": "ev-policy-policy-id",
+            "source_type": "contract",
+            "source_ref": "policies.json#/0/policy_id",
+            "claim": "The policy identifier is POL-SYN-AUTO-001.",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_id",
+                "value": "POL-SYN-AUTO-001"
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-effective-from",
+            "source_type": "contract",
+            "source_ref": "policies.json#/0/effective_from",
+            "claim": "The policy becomes effective on 2026-01-01.",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_effective_from",
+                "value": "2026-01-01",
+                "effective_from": "2026-01-01"
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-effective-to",
+            "source_type": "contract",
+            "source_ref": "policies.json#/0/effective_to",
+            "claim": "The policy expires on 2026-12-31.",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_effective_to",
+                "value": "2026-12-31",
+                "effective_to": "2026-12-31"
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-coverages",
+            "source_type": "contract",
+            "source_ref": "policies.json#/0/coverage",
+            "claim": "The policy includes the following coverages: collision_damage, theft, glass.",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_coverages",
+                "value": [
+                    "collision_damage",
+                    "theft",
+                    "glass"
+                ],
+                "coverage": [
+                    "collision_damage",
+                    "theft",
+                    "glass"
+                ]
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-deductible-eur",
+            "source_type": "contract",
+            "source_ref": "policies.json#/0/deductible_eur",
+            "claim": "The policy deductible is 300 EUR.",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_deductible_eur",
+                "value": 300,
+                "deductible_eur": 300
+            }
+        },
+        {
+            "evidence_id": "ev-policy-incident-covered",
+            "source_type": "contract",
+            "source_ref": "policies.json#/0/coverage",
+            "claim": "Incident covered: True",
+            "confidence": 1.0,
+            "attributes": {
+                "incident_covered": true
+            }
+        },
+        {
+            "evidence_id": "ev-contract-c-01",
+            "source_type": "contract",
+            "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-01",
+            "claim": "C-01 - Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+            "confidence": 1.0,
+            "attributes": {
+                "clause_id": "C-01",
+                "title": "Collision damage",
+                "retrieval_score": 0.008064516129032258,
+                "retrieval_method": "bm25_ranked",
+                "section_path": [
+                    "Synthetic Auto Policy"
+                ],
+                "source_start_line": 3,
+                "source_end_line": 6,
+                "bm25_score": 2.4209339026282435,
+                "bm25_rank": 2,
+                "hybrid_score": 0.008064516129032258,
+                "retrieval_role": "direct",
+                "relationship_depth": 0,
+                "relationship_links": []
+            }
+        },
+        {
+            "evidence_id": "ev-contract-c-05",
+            "source_type": "contract",
+            "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-05",
+            "claim": "C-05 - Deductible: When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+            "confidence": 1.0,
+            "attributes": {
+                "clause_id": "C-05",
+                "title": "Deductible",
+                "retrieval_score": 0.00819672131147541,
+                "retrieval_method": "bm25_ranked",
+                "section_path": [
+                    "Synthetic Auto Policy"
+                ],
+                "source_start_line": 19,
+                "source_end_line": 20,
+                "bm25_score": 3.912535974492319,
+                "bm25_rank": 1,
+                "hybrid_score": 0.00819672131147541,
+                "retrieval_role": "direct",
+                "relationship_depth": 0,
+                "relationship_links": []
+            }
         }
     ],
     "fraud": {
         "score": 0.0,
-        "signals": [
-            "Garantie deduite de incident_type et policy_coverages (C-01) : incident couvert."
-        ],
+        "signals": [],
         "raw_score": 0.0,
         "risk_level": "low",
         "assessable": true,
         "signal_details": [],
-        "agent_issues": [],
-        "method": "src.agents.fraud_agent (regles explicables)",
         "disclaimer": "Un score de risque n'est pas une preuve de fraude ; il oriente vers une revue humaine."
     },
     "consistency": {

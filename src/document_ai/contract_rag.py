@@ -546,7 +546,7 @@ def build_contract_evidence(
         evidence = {
             "evidence_id": f"ev-contract-{clause_id.lower()}",
             "source_type": "contract",
-            "source_ref": f"{path.as_posix()}#{clause_id}",
+            "source_ref": f"{_repo_relative(path)}#{clause_id}",
             "claim": (
                 f"{clause_id} - {clause['title']}: "
                 f"{clause['content']}"
@@ -626,3 +626,14 @@ if __name__ == "__main__":
     )
 
     _run_expected_clause_checks(contract_file, expected_file)
+
+
+def _repo_relative(path) -> str:
+    """Chemin relatif a la racine du depot (pas de chemin absolu ni de nom d'utilisateur dans les sorties)."""
+    from pathlib import Path as _P
+    p = _P(path).resolve()
+    root = _P(__file__).resolve().parents[2]
+    try:
+        return p.relative_to(root).as_posix()
+    except ValueError:
+        return p.name

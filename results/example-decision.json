@@ -1,0 +1,92 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_risk": "low",
+  "fraud_score": 0.0,
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-policy-policy-effective-from",
+    "ev-policy-policy-effective-to",
+    "ev-policy-policy-coverages",
+    "ev-policy-policy-deductible-eur",
+    "C-01",
+    "ev-form-estimated-amount-eur",
+    "ev-document-3c94ce92f5bb-total-amount-eur",
+    "ev-document-3c94ce92f5bb-document-date",
+    "C-05"
+  ],
+  "citations_valid": true,
+  "citation_errors": [],
+  "citation_validation_levels": {
+    "reference_integrity": {
+      "passed": true,
+      "errors": []
+    },
+    "provenance_integrity": {
+      "passed": true,
+      "errors": []
+    },
+    "content_integrity": {
+      "passed": true,
+      "errors": []
+    }
+  },
+  "semantic_support_valid": null,
+  "semantic_support_check": {
+    "valid": null,
+    "status": "not_run",
+    "method": "nli_claim_to_evidence",
+    "model": "facebook/bart-large-mnli",
+    "errors": []
+  },
+  "decision_assertions": [
+    {
+      "assertion_id": "A-INCIDENT-DATE",
+      "text": "Incident date: 2026-11-17",
+      "citation_ids": [
+        "ev-form-incident-date"
+      ]
+    },
+    {
+      "assertion_id": "A-POLICY-EFFECTIVE-FROM",
+      "text": "The policy becomes effective on 2026-01-01.",
+      "citation_ids": [
+        "ev-policy-policy-effective-from"
+      ]
+    },
+    {
+      "assertion_id": "A-POLICY-EFFECTIVE-TO",
+      "text": "The policy expires on 2026-12-31.",
+      "citation_ids": [
+        "ev-policy-policy-effective-to"
+      ]
+    },
+    {
+      "assertion_id": "A-COLLISION-COVERAGE-INCLUDED",
+      "text": "The policy includes the following coverages: collision_damage, theft, glass.",
+      "citation_ids": [
+        "ev-policy-policy-coverages"
+      ]
+    },
+    {
+      "assertion_id": "A-COLLISION-CLAUSE",
+      "text": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+      "citation_ids": [
+        "C-01"
+      ]
+    },
+    {
+      "assertion_id": "A-DEDUCTIBLE",
+      "text": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+      "citation_ids": [
+        "C-05"
+      ]
+    }
+  ],
+  "confidence": 0.95,
+  "needs_human_review": false,
+  "explanation": "Collision damage is covered. Eligible repair amount: 1850.00 EUR minus deductible of 300.00 EUR."
+}

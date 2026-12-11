@@ -3,12 +3,12 @@
     "decision": "not_covered",
     "route": "automatic",
     "fraud_risk": "low",
-    "fraud_score": 0.078,
+    "fraud_score": 0.0885,
     "fraud_signals": [
         "[R1-DEVIS-AVANT-SINISTRE] Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-28). (preuves : ev-document-3c94ce92f5bb-document-date, ev-form-incident-date)",
         "[R2-ECART-MONTANT] Montant declare 3100 EUR contre 1850.0 EUR au devis (ecart 68% > 30%). (preuves : ev-form-estimated-amount-eur, ev-document-3c94ce92f5bb-total-amount-eur)",
-        "Garantie deduite de incident_type et policy_coverages (C-02) : incident non couvert.",
-        "Garantie non applicable (ev-form-incident-type, ev-policy-policy-coverages) : incoherences consignees mais non escaladees ; score multiplie par le facteur d'enjeu 0.12."
+        "[R3-NATURE-INCOHERENTE] Incident declare 'mechanical_failure' mais devis de carrosserie (aile avant gauche, portiere avant gauche). (preuves : ev-form-incident-type, ev-document-3c94ce92f5bb-damaged-areas)",
+        "Garantie non applicable (ev-policy-incident-covered) : incoherences consignees mais non escaladees ; score multiplie par le facteur d'enjeu 0.12."
     ],
     "eligible_amount_eur": 0,
     "citations": [
@@ -33,6 +33,23 @@
             "errors": []
         }
     },
+    "semantic_support_valid": null,
+    "semantic_support_check": {
+        "valid": null,
+        "status": "not_run",
+        "method": "nli_claim_to_evidence",
+        "model": "facebook/bart-large-mnli",
+        "errors": []
+    },
+    "decision_assertions": [
+        {
+            "assertion_id": "A-MECHANICAL-EXCLUSION",
+            "text": "Mechanical failure without an insured collision is excluded from collision_damage coverage.",
+            "citation_ids": [
+                "C-02"
+            ]
+        }
+    ],
     "confidence": 0.95,
     "needs_human_review": false,
     "explanation": "Mechanical failure without an insured collision is excluded from collision_damage coverage under clause C-02."

@@ -27,6 +27,23 @@
             "errors": []
         }
     },
+    "semantic_support_valid": null,
+    "semantic_support_check": {
+        "valid": null,
+        "status": "not_run",
+        "method": "nli_claim_to_evidence",
+        "model": "facebook/bart-large-mnli",
+        "errors": []
+    },
+    "decision_assertions": [
+        {
+            "assertion_id": "A-REPAIR-EVIDENCE-REQUIREMENT",
+            "text": "The claimant must provide a description of the incident and reasonable evidence of the damage.",
+            "citation_ids": [
+                "C-03"
+            ]
+        }
+    ],
     "confidence": 0.0,
     "needs_human_review": true,
     "explanation": "Repair evidence is missing or incomplete. Human review is required under clause C-03."

@@ -38,10 +38,11 @@ Si `incident_covered` n'est pas fourni, il est deduit de `incident_type` et `pol
 ## Integration dans le pipeline
 
 `src/document_ai/claim_pipeline.py` appelle le Vision Agent sur les images jointes, ajoute ses preuves a
-l'EvidenceStore, puis remplit le bloc `fraud` avec `FraudAgent().fraud_block(store)`. `decide_claim` lit
-`fraud.risk_level` : `high` -> `fraud_review`, `medium` -> `human_review`, en citant les preuves des signaux.
-Sans ce bloc, les regles historiques du moteur de decision s'appliquent (repli).
-`tests/test_integration_pipeline.py` verifie les 4 cas de bout en bout.
+l'EvidenceStore, puis appelle `FraudAgent().apply(store)`, qui remplit les blocs `fraud` et `consistency`.
+Le pipeline fusionne ensuite cette coherence avec celle du Document AI (`merge_consistency_results`).
+`decide_claim` lit `fraud.risk_level` : `high` -> `fraud_review`, `medium` -> `human_review`, en citant les
+preuves des signaux. `tests/test_integration_pipeline.py` verifie les 4 cas de bout en bout et
+`tests/test_benchmark_perturbations.py` les 12 perturbations.
 
 ## Regles
 
@@ -59,7 +60,8 @@ Sans ce bloc, les regles historiques du moteur de decision s'appliquent (repli).
 - **Niveaux** : < 0.30 `low`, 0.30-0.60 `medium`, >= 0.60 `high`.
 - **Non evaluable** (`risk_level: unknown`) si la date du sinistre, le montant ou la date du devis manquent
   ou sont illisibles : une piece manquante ne prouve pas la fraude (C-03), le dossier va en revue humaine.
-- **Coherence** : `inconsistent` si une regle se declenche ; `ambiguous` si une piece manque, si une image
+- **Coherence** : `inconsistent` si une regle de contradiction (R1, R2, R3) se declenche ; R4 n'est pas une
+  contradiction entre pieces, il compte dans le score sans rendre le dossier `inconsistent` ; `ambiguous` si une piece manque, si une image
   est inexploitable ou si une image ne montre pas le dommage declare (informatif, sans poids : l'image peut
   ne pas cadrer la zone) ; sinon `consistent`. Une periode de garantie depassee est signalee comme question
   de couverture (C-01), pas comme fraude.

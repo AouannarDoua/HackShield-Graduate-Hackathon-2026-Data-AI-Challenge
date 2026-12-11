@@ -247,7 +247,7 @@ def build_test_evidence(claim: dict, claims_directory: Path) -> dict:
                 continue
 
             source = candidate.resolve()
-            converted_from = str(original)
+            converted_from = _repo_relative(original)
 
         elif original.suffix.lower() != ".pdf":
             report["processing_errors"].append({
@@ -342,3 +342,14 @@ if __name__ == "__main__":
             consistency["status"],
             result["attachment_report"],
         )
+
+
+def _repo_relative(path) -> str:
+    """Chemin relatif a la racine du depot (pas de chemin absolu ni de nom d'utilisateur dans les sorties)."""
+    from pathlib import Path as _P
+    p = _P(path).resolve()
+    root = _P(__file__).resolve().parents[2]
+    try:
+        return p.relative_to(root).as_posix()
+    except ValueError:
+        return p.name

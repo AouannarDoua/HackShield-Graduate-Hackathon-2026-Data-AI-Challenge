@@ -6,8 +6,7 @@
     "fraud_score": 0.65,
     "fraud_signals": [
         "[R1-DEVIS-AVANT-SINISTRE] Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-25). (preuves : ev-document-3c94ce92f5bb-document-date, ev-form-incident-date)",
-        "[R2-ECART-MONTANT] Montant declare 9800 EUR contre 1850.0 EUR au devis (ecart 430% > 30%). (preuves : ev-form-estimated-amount-eur, ev-document-3c94ce92f5bb-total-amount-eur)",
-        "Garantie deduite de incident_type et policy_coverages (C-01) : incident couvert."
+        "[R2-ECART-MONTANT] Montant declare 9800 EUR contre 1850.0 EUR au devis (ecart 430% > 30%). (preuves : ev-form-estimated-amount-eur, ev-document-3c94ce92f5bb-total-amount-eur)"
     ],
     "eligible_amount_eur": null,
     "citations": [
@@ -34,6 +33,51 @@
             "errors": []
         }
     },
+    "semantic_support_valid": null,
+    "semantic_support_check": {
+        "valid": null,
+        "status": "not_run",
+        "method": "nli_claim_to_evidence",
+        "model": "facebook/bart-large-mnli",
+        "errors": []
+    },
+    "decision_assertions": [
+        {
+            "assertion_id": "A-FRAUD-REVIEW-RULE",
+            "text": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+            "citation_ids": [
+                "C-04"
+            ]
+        },
+        {
+            "assertion_id": "A-SOURCE-ev-document-3c94ce92f5bb-document-date",
+            "text": "Repair estimate date: 2026-11-18",
+            "citation_ids": [
+                "ev-document-3c94ce92f5bb-document-date"
+            ]
+        },
+        {
+            "assertion_id": "A-SOURCE-ev-form-incident-date",
+            "text": "Incident date: 2026-11-25",
+            "citation_ids": [
+                "ev-form-incident-date"
+            ]
+        },
+        {
+            "assertion_id": "A-SOURCE-ev-form-estimated-amount-eur",
+            "text": "Declared amount: 9800",
+            "citation_ids": [
+                "ev-form-estimated-amount-eur"
+            ]
+        },
+        {
+            "assertion_id": "A-SOURCE-ev-document-3c94ce92f5bb-total-amount-eur",
+            "text": "Repair estimate amount: 1850.0",
+            "citation_ids": [
+                "ev-document-3c94ce92f5bb-total-amount-eur"
+            ]
+        }
+    ],
     "confidence": 0.0,
     "needs_human_review": true,
     "explanation": "The Fraud Agent scored 0.65 (high) from cited contradictions. A review is required under clause C-04. This is not proof of fraud."

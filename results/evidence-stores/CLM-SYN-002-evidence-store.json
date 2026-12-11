@@ -10,7 +10,8 @@
             "confidence": 1.0,
             "attributes": {
                 "field": "incident_date",
-                "value": "2026-11-20"
+                "value": "2026-11-20",
+                "incident_date": "2026-11-20"
             }
         },
         {
@@ -21,7 +22,9 @@
             "confidence": 1.0,
             "attributes": {
                 "field": "estimated_amount_eur",
-                "value": 4200
+                "value": 4200,
+                "estimated_amount_eur": 4200,
+                "declared_amount_eur": 4200
             }
         },
         {
@@ -32,87 +35,8 @@
             "confidence": 1.0,
             "attributes": {
                 "field": "incident_type",
-                "value": "collision"
-            }
-        },
-        {
-            "evidence_id": "ev-policy-policy-id",
-            "source_type": "contract",
-            "source_ref": "policies.json#/1/policy_id",
-            "claim": "policy_id: POL-SYN-AUTO-002",
-            "confidence": 1.0,
-            "attributes": {
-                "field": "policy_id",
-                "value": "POL-SYN-AUTO-002"
-            }
-        },
-        {
-            "evidence_id": "ev-policy-policy-effective-from",
-            "source_type": "contract",
-            "source_ref": "policies.json#/1/effective_from",
-            "claim": "policy_effective_from: 2026-01-01",
-            "confidence": 1.0,
-            "attributes": {
-                "field": "policy_effective_from",
-                "value": "2026-01-01"
-            }
-        },
-        {
-            "evidence_id": "ev-policy-policy-effective-to",
-            "source_type": "contract",
-            "source_ref": "policies.json#/1/effective_to",
-            "claim": "policy_effective_to: 2026-12-31",
-            "confidence": 1.0,
-            "attributes": {
-                "field": "policy_effective_to",
-                "value": "2026-12-31"
-            }
-        },
-        {
-            "evidence_id": "ev-policy-policy-coverages",
-            "source_type": "contract",
-            "source_ref": "policies.json#/1/coverage",
-            "claim": "policy_coverages: ['collision_damage', 'theft', 'glass']",
-            "confidence": 1.0,
-            "attributes": {
-                "field": "policy_coverages",
-                "value": [
-                    "collision_damage",
-                    "theft",
-                    "glass"
-                ]
-            }
-        },
-        {
-            "evidence_id": "ev-policy-policy-deductible-eur",
-            "source_type": "contract",
-            "source_ref": "policies.json#/1/deductible_eur",
-            "claim": "policy_deductible_eur: 500",
-            "confidence": 1.0,
-            "attributes": {
-                "field": "policy_deductible_eur",
-                "value": 500
-            }
-        },
-        {
-            "evidence_id": "ev-contract-c-03",
-            "source_type": "contract",
-            "source_ref": "C:/Users/DOUA__AOUANNAR__/Documents/HackShield_2026_OUTLYNX/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-03",
-            "claim": "C-03 - Evidence requirement: The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
-            "confidence": 1.0,
-            "attributes": {
-                "clause_id": "C-03",
-                "title": "Evidence requirement",
-                "retrieval_score": 0.00819672131147541,
-                "retrieval_method": "bm25_ranked",
-                "section_path": [
-                    "Synthetic Auto Policy"
-                ],
-                "source_start_line": 11,
-                "source_end_line": 14,
-                "bm25_score": 4.621867421240061,
-                "bm25_rank": 1,
-                "hybrid_score": 0.00819672131147541
+                "value": "collision",
+                "incident_type": "collision"
             }
         },
         {
@@ -130,27 +54,124 @@
                 "svg_desc": "Vehicule vu de face avec un pare-chocs intact.",
                 "damage_described": false
             }
+        },
+        {
+            "evidence_id": "ev-policy-policy-id",
+            "source_type": "contract",
+            "source_ref": "policies.json#/1/policy_id",
+            "claim": "The policy identifier is POL-SYN-AUTO-002.",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_id",
+                "value": "POL-SYN-AUTO-002"
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-effective-from",
+            "source_type": "contract",
+            "source_ref": "policies.json#/1/effective_from",
+            "claim": "The policy becomes effective on 2026-01-01.",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_effective_from",
+                "value": "2026-01-01",
+                "effective_from": "2026-01-01"
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-effective-to",
+            "source_type": "contract",
+            "source_ref": "policies.json#/1/effective_to",
+            "claim": "The policy expires on 2026-12-31.",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_effective_to",
+                "value": "2026-12-31",
+                "effective_to": "2026-12-31"
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-coverages",
+            "source_type": "contract",
+            "source_ref": "policies.json#/1/coverage",
+            "claim": "The policy includes the following coverages: collision_damage, theft, glass.",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_coverages",
+                "value": [
+                    "collision_damage",
+                    "theft",
+                    "glass"
+                ],
+                "coverage": [
+                    "collision_damage",
+                    "theft",
+                    "glass"
+                ]
+            }
+        },
+        {
+            "evidence_id": "ev-policy-policy-deductible-eur",
+            "source_type": "contract",
+            "source_ref": "policies.json#/1/deductible_eur",
+            "claim": "The policy deductible is 500 EUR.",
+            "confidence": 1.0,
+            "attributes": {
+                "field": "policy_deductible_eur",
+                "value": 500,
+                "deductible_eur": 500
+            }
+        },
+        {
+            "evidence_id": "ev-policy-incident-covered",
+            "source_type": "contract",
+            "source_ref": "policies.json#/1/coverage",
+            "claim": "Incident covered: True",
+            "confidence": 1.0,
+            "attributes": {
+                "incident_covered": true
+            }
+        },
+        {
+            "evidence_id": "ev-contract-c-03",
+            "source_type": "contract",
+            "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-03",
+            "claim": "C-03 - Evidence requirement: The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+            "confidence": 1.0,
+            "attributes": {
+                "clause_id": "C-03",
+                "title": "Evidence requirement",
+                "retrieval_score": 0.00819672131147541,
+                "retrieval_method": "bm25_ranked",
+                "section_path": [
+                    "Synthetic Auto Policy"
+                ],
+                "source_start_line": 11,
+                "source_end_line": 14,
+                "bm25_score": 4.621867421240061,
+                "bm25_rank": 1,
+                "hybrid_score": 0.00819672131147541,
+                "retrieval_role": "direct",
+                "relationship_depth": 0,
+                "relationship_links": []
+            }
         }
     ],
     "fraud": {
         "score": 0.0,
-        "signals": [
-            "Garantie deduite de incident_type et policy_coverages (C-01) : incident couvert."
-        ],
+        "signals": [],
         "raw_score": 0.0,
         "risk_level": "unknown",
         "assessable": false,
         "signal_details": [],
-        "agent_issues": [
-            "Pieces insuffisantes pour evaluer la fraude : devis (montant), date du devis. Une piece manquante ne prouve pas une fraude (C-03) : revue humaine.",
-            "L'image damage-front-bumper.svg ne montre pas de dommage alors qu'un incident 'collision' est declare (ev-image-damage-front-bumper, ev-form-incident-type). Une image peut ne pas cadrer la zone touchee : a verifier par un humain."
-        ],
-        "method": "src.agents.fraud_agent (regles explicables)",
         "disclaimer": "Un score de risque n'est pas une preuve de fraude ; il oriente vers une revue humaine."
     },
     "consistency": {
         "status": "ambiguous",
-        "issues": [],
+        "issues": [
+            "Pieces insuffisantes pour evaluer la fraude : devis (montant), date du devis. Une piece manquante ne prouve pas une fraude (C-03) : revue humaine.",
+            "L'image damage-front-bumper.svg ne montre pas de dommage alors qu'un incident 'collision' est declare (ev-image-damage-front-bumper, ev-form-incident-type). Une image peut ne pas cadrer la zone touchee : a verifier par un humain."
+        ],
         "missing_checks": [
             "amount_comparison_unavailable",
             "date_comparison_unavailable",

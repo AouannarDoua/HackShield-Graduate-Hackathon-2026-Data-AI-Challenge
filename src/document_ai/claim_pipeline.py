@@ -463,8 +463,15 @@ def build_claim_evidence_store(
 
         query = "mechanical failure"
 
-    elif report["missing_required_documents"]:
+    elif (
+        report["missing_required_documents"]
+        or report.get("missing_attachments")
+        or report.get("processing_errors")
+        or report.get("vision_errors")
+    ):
 
+        # Piece manquante, illisible ou image inexploitable : la clause
+        # applicable est C-03 (revue humaine), quel que soit le type de piece.
         query = "missing evidence"
 
     elif document_consistency["status"] == "inconsistent":
@@ -493,6 +500,22 @@ def build_claim_evidence_store(
         contract_path=str(CONTRACT_PATH),
         top_k=2,
     )
+
+    if not retrieved_clauses:
+        # Aucun passage pertinent (ex. type d'incident hors contrat) : on ne
+        # plante pas, on se replie sur la clause de revue humaine (C-03) et
+        # l'echec reste observable dans le rapport.
+        report.setdefault("processing_errors", []).append({
+            "code": "extraction_failed",
+            "stage": "contract_rag",
+            "detail": f"No clause retrieved for query {query!r}; fallback to 'missing evidence' (C-03).",
+        })
+        query = "missing evidence"
+        retrieved_clauses = retrieve_clauses_with_relationships(
+            query=query,
+            contract_path=str(CONTRACT_PATH),
+            top_k=2,
+        )
 
     if not retrieved_clauses:
         raise RuntimeError(

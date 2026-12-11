@@ -97,6 +97,8 @@ def test_perturbation_incident_on_policy_start_day():
     out = agent.apply(store)
     assert rules(out) == {"R4-SINISTRE-JOUR-SOUSCRIPTION"}
     assert out["fraud"]["risk_level"] == "low"
+    # R4 est un indicateur de risque, pas une contradiction entre pieces
+    assert out["consistency"]["status"] == "consistent"
 
 
 def test_perturbation_unreadable_image_makes_case_ambiguous():

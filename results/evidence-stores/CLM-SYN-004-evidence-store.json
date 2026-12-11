@@ -10,7 +10,8 @@
             "confidence": 1.0,
             "attributes": {
                 "field": "incident_date",
-                "value": "2026-11-28"
+                "value": "2026-11-28",
+                "incident_date": "2026-11-28"
             }
         },
         {
@@ -21,7 +22,9 @@
             "confidence": 1.0,
             "attributes": {
                 "field": "estimated_amount_eur",
-                "value": 3100
+                "value": 3100,
+                "estimated_amount_eur": 3100,
+                "declared_amount_eur": 3100
             }
         },
         {
@@ -32,7 +35,8 @@
             "confidence": 1.0,
             "attributes": {
                 "field": "incident_type",
-                "value": "mechanical_failure"
+                "value": "mechanical_failure",
+                "incident_type": "mechanical_failure"
             }
         },
         {
@@ -45,7 +49,8 @@
                 "field": "total_amount_eur",
                 "value": 1850.0,
                 "original_attachment": "../sample-claim/repair-estimate.txt",
-                "converted_from": "C:\\Users\\DOUA__AOUANNAR__\\Documents\\HackShield_2026_OUTLYNX\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\sample-claim\\repair-estimate.txt",
+                "estimate_amount_eur": 1850.0,
+                "converted_from": "data/sample-claim/repair-estimate.txt",
                 "conversion_verified": true
             }
         },
@@ -59,7 +64,26 @@
                 "field": "document_date",
                 "value": "2026-11-18",
                 "original_attachment": "../sample-claim/repair-estimate.txt",
-                "converted_from": "C:\\Users\\DOUA__AOUANNAR__\\Documents\\HackShield_2026_OUTLYNX\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\sample-claim\\repair-estimate.txt",
+                "estimate_date": "2026-11-18",
+                "converted_from": "data/sample-claim/repair-estimate.txt",
+                "conversion_verified": true
+            }
+        },
+        {
+            "evidence_id": "ev-document-3c94ce92f5bb-damaged-areas",
+            "source_type": "pdf",
+            "source_ref": "data/sample-claim/repair-estimate.pdf#damaged_areas",
+            "claim": "Repair estimate damaged areas: ['aile avant gauche', 'portiere avant gauche']",
+            "confidence": 0.95,
+            "attributes": {
+                "field": "damaged_areas",
+                "value": [
+                    "aile avant gauche",
+                    "portiere avant gauche"
+                ],
+                "original_attachment": "../sample-claim/repair-estimate.txt",
+                "estimate_zone": "aile avant gauche, portiere avant gauche",
+                "converted_from": "data/sample-claim/repair-estimate.txt",
                 "conversion_verified": true
             }
         },
@@ -67,7 +91,7 @@
             "evidence_id": "ev-policy-policy-id",
             "source_type": "contract",
             "source_ref": "policies.json#/3/policy_id",
-            "claim": "policy_id: POL-SYN-AUTO-004",
+            "claim": "The policy identifier is POL-SYN-AUTO-004.",
             "confidence": 1.0,
             "attributes": {
                 "field": "policy_id",
@@ -78,33 +102,38 @@
             "evidence_id": "ev-policy-policy-effective-from",
             "source_type": "contract",
             "source_ref": "policies.json#/3/effective_from",
-            "claim": "policy_effective_from: 2026-01-01",
+            "claim": "The policy becomes effective on 2026-01-01.",
             "confidence": 1.0,
             "attributes": {
                 "field": "policy_effective_from",
-                "value": "2026-01-01"
+                "value": "2026-01-01",
+                "effective_from": "2026-01-01"
             }
         },
         {
             "evidence_id": "ev-policy-policy-effective-to",
             "source_type": "contract",
             "source_ref": "policies.json#/3/effective_to",
-            "claim": "policy_effective_to: 2026-12-31",
+            "claim": "The policy expires on 2026-12-31.",
             "confidence": 1.0,
             "attributes": {
                 "field": "policy_effective_to",
-                "value": "2026-12-31"
+                "value": "2026-12-31",
+                "effective_to": "2026-12-31"
             }
         },
         {
             "evidence_id": "ev-policy-policy-coverages",
             "source_type": "contract",
             "source_ref": "policies.json#/3/coverage",
-            "claim": "policy_coverages: ['third_party_liability']",
+            "claim": "The policy includes the following coverages: third_party_liability.",
             "confidence": 1.0,
             "attributes": {
                 "field": "policy_coverages",
                 "value": [
+                    "third_party_liability"
+                ],
+                "coverage": [
                     "third_party_liability"
                 ]
             }
@@ -113,17 +142,28 @@
             "evidence_id": "ev-policy-policy-deductible-eur",
             "source_type": "contract",
             "source_ref": "policies.json#/3/deductible_eur",
-            "claim": "policy_deductible_eur: 0",
+            "claim": "The policy deductible is 0 EUR.",
             "confidence": 1.0,
             "attributes": {
                 "field": "policy_deductible_eur",
-                "value": 0
+                "value": 0,
+                "deductible_eur": 0
+            }
+        },
+        {
+            "evidence_id": "ev-policy-incident-covered",
+            "source_type": "contract",
+            "source_ref": "policies.json#/3/coverage",
+            "claim": "Incident covered: False",
+            "confidence": 1.0,
+            "attributes": {
+                "incident_covered": false
             }
         },
         {
             "evidence_id": "ev-contract-c-02",
             "source_type": "contract",
-            "source_ref": "C:/Users/DOUA__AOUANNAR__/Documents/HackShield_2026_OUTLYNX/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-02",
+            "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-02",
             "claim": "C-02 - Mechanical failure: Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
             "confidence": 1.0,
             "attributes": {
@@ -138,19 +178,22 @@
                 "source_end_line": 10,
                 "bm25_score": 6.939617260876792,
                 "bm25_rank": 1,
-                "hybrid_score": 0.00819672131147541
+                "hybrid_score": 0.00819672131147541,
+                "retrieval_role": "direct",
+                "relationship_depth": 0,
+                "relationship_links": []
             }
         }
     ],
     "fraud": {
-        "score": 0.078,
+        "score": 0.0885,
         "signals": [
             "[R1-DEVIS-AVANT-SINISTRE] Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-28). (preuves : ev-document-3c94ce92f5bb-document-date, ev-form-incident-date)",
             "[R2-ECART-MONTANT] Montant declare 3100 EUR contre 1850.0 EUR au devis (ecart 68% > 30%). (preuves : ev-form-estimated-amount-eur, ev-document-3c94ce92f5bb-total-amount-eur)",
-            "Garantie deduite de incident_type et policy_coverages (C-02) : incident non couvert.",
-            "Garantie non applicable (ev-form-incident-type, ev-policy-policy-coverages) : incoherences consignees mais non escaladees ; score multiplie par le facteur d'enjeu 0.12."
+            "[R3-NATURE-INCOHERENTE] Incident declare 'mechanical_failure' mais devis de carrosserie (aile avant gauche, portiere avant gauche). (preuves : ev-form-incident-type, ev-document-3c94ce92f5bb-damaged-areas)",
+            "Garantie non applicable (ev-policy-incident-covered) : incoherences consignees mais non escaladees ; score multiplie par le facteur d'enjeu 0.12."
         ],
-        "raw_score": 0.65,
+        "raw_score": 0.7375,
         "risk_level": "low",
         "assessable": true,
         "signal_details": [
@@ -173,20 +216,28 @@
                 ],
                 "description": "Montant declare 3100 EUR contre 1850.0 EUR au devis (ecart 68% > 30%).",
                 "clause": "C-04"
+            },
+            {
+                "rule_id": "R3-NATURE-INCOHERENTE",
+                "weight": 0.25,
+                "evidence_ids": [
+                    "ev-form-incident-type",
+                    "ev-document-3c94ce92f5bb-damaged-areas"
+                ],
+                "description": "Incident declare 'mechanical_failure' mais devis de carrosserie (aile avant gauche, portiere avant gauche).",
+                "clause": "C-04"
             }
         ],
-        "agent_issues": [
-            "[R1-DEVIS-AVANT-SINISTRE] Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-28). (preuves : ev-document-3c94ce92f5bb-document-date, ev-form-incident-date)",
-            "[R2-ECART-MONTANT] Montant declare 3100 EUR contre 1850.0 EUR au devis (ecart 68% > 30%). (preuves : ev-form-estimated-amount-eur, ev-document-3c94ce92f5bb-total-amount-eur)"
-        ],
-        "method": "src.agents.fraud_agent (regles explicables)",
         "disclaimer": "Un score de risque n'est pas une preuve de fraude ; il oriente vers une revue humaine."
     },
     "consistency": {
         "status": "inconsistent",
         "issues": [
             "Amount mismatch: 3100 vs 1850.0. Evidence: ev-form-estimated-amount-eur, ev-document-3c94ce92f5bb-total-amount-eur.",
-            "Repair estimate date precedes incident date: 2026-11-28 vs 2026-11-18. Evidence: ev-form-incident-date, ev-document-3c94ce92f5bb-document-date."
+            "Repair estimate date precedes incident date: 2026-11-28 vs 2026-11-18. Evidence: ev-form-incident-date, ev-document-3c94ce92f5bb-document-date.",
+            "[R1-DEVIS-AVANT-SINISTRE] Le devis (2026-11-18) est anterieur au sinistre declare (2026-11-28). (preuves : ev-document-3c94ce92f5bb-document-date, ev-form-incident-date)",
+            "[R2-ECART-MONTANT] Montant declare 3100 EUR contre 1850.0 EUR au devis (ecart 68% > 30%). (preuves : ev-form-estimated-amount-eur, ev-document-3c94ce92f5bb-total-amount-eur)",
+            "[R3-NATURE-INCOHERENTE] Incident declare 'mechanical_failure' mais devis de carrosserie (aile avant gauche, portiere avant gauche). (preuves : ev-form-incident-type, ev-document-3c94ce92f5bb-damaged-areas)"
         ],
         "missing_checks": []
     }

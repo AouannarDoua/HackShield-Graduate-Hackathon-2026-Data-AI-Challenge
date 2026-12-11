@@ -1,0 +1,471 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "date": "2026-12-11 10:36"
+  },
+  "summary": {
+    "n_cases": 16,
+    "n_exceptions": 0,
+    "accuracy_all": 1.0,
+    "accuracy_official": 1.0,
+    "accuracy_perturbations": 1.0,
+    "decision_accuracy": 1.0,
+    "route_accuracy": 1.0,
+    "review_rate": 0.625,
+    "automatic_precision": 1.0,
+    "decisions_with_invalid_citations": 0,
+    "citations_existing_rate": 1.0,
+    "latency_ms_per_claim": {
+      "mean": 15.0,
+      "p95": 33.7,
+      "max": 79.2
+    },
+    "error_rate_by_step": {
+      "documents_missing": 0.062,
+      "documents_unreadable": 0.25,
+      "vision": 0.125,
+      "pipeline_exception": 0.0
+    },
+    "cost_estimate": {
+      "external_api_eur_per_claim": 0.0,
+      "note": "Aucun appel a une API payante : agents locaux (regles, BM25/embeddings, YOLO). Cout = calcul local, proportionnel a la latence ci-dessus."
+    }
+  },
+  "cases": [
+    {
+      "case_id": "CLM-SYN-001",
+      "kind": "official",
+      "base": "CLM-SYN-001",
+      "rule": "expected-results.json",
+      "status": "ok",
+      "expected_decision": "covered",
+      "expected_routes": [
+        "automatic"
+      ],
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "correct_decision": true,
+      "correct_route": true,
+      "correct": true,
+      "citations_valid": true,
+      "n_citations": 10,
+      "citations_existing": 10,
+      "latency_ms": 79.2,
+      "errors": {
+        "missing_attachments": 0,
+        "processing_errors": 0,
+        "vision_errors": 0
+      }
+    },
+    {
+      "case_id": "CLM-SYN-002",
+      "kind": "official",
+      "base": "CLM-SYN-002",
+      "rule": "expected-results.json",
+      "status": "ok",
+      "expected_decision": "undetermined",
+      "expected_routes": [
+        "human_review"
+      ],
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "fraud_score": null,
+      "correct_decision": true,
+      "correct_route": true,
+      "correct": true,
+      "citations_valid": true,
+      "n_citations": 3,
+      "citations_existing": 3,
+      "latency_ms": 7.5,
+      "errors": {
+        "missing_attachments": 0,
+        "processing_errors": 0,
+        "vision_errors": 0
+      }
+    },
+    {
+      "case_id": "CLM-SYN-003",
+      "kind": "official",
+      "base": "CLM-SYN-003",
+      "rule": "expected-results.json",
+      "status": "ok",
+      "expected_decision": "undetermined",
+      "expected_routes": [
+        "fraud_review"
+      ],
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_risk": "high",
+      "fraud_score": 0.65,
+      "correct_decision": true,
+      "correct_route": true,
+      "correct": true,
+      "citations_valid": true,
+      "n_citations": 6,
+      "citations_existing": 6,
+      "latency_ms": 11.8,
+      "errors": {
+        "missing_attachments": 0,
+        "processing_errors": 0,
+        "vision_errors": 0
+      }
+    },
+    {
+      "case_id": "CLM-SYN-004",
+      "kind": "official",
+      "base": "CLM-SYN-004",
+      "rule": "expected-results.json",
+      "status": "ok",
+      "expected_decision": "not_covered",
+      "expected_routes": [
+        "automatic"
+      ],
+      "decision": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "fraud_score": 0.0885,
+      "correct_decision": true,
+      "correct_route": true,
+      "correct": true,
+      "citations_valid": true,
+      "n_citations": 4,
+      "citations_existing": 4,
+      "latency_ms": 11.5,
+      "errors": {
+        "missing_attachments": 0,
+        "processing_errors": 0,
+        "vision_errors": 0
+      }
+    },
+    {
+      "case_id": "P01-001-sans-devis",
+      "kind": "perturbation",
+      "base": "CLM-SYN-001",
+      "rule": "C-03 : piece justificative manquante -> revue humaine",
+      "status": "ok",
+      "expected_decision": "undetermined",
+      "expected_routes": [
+        "human_review"
+      ],
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "fraud_score": null,
+      "correct_decision": true,
+      "correct_route": true,
+      "correct": true,
+      "citations_valid": true,
+      "n_citations": 3,
+      "citations_existing": 3,
+      "latency_ms": 7.1,
+      "errors": {
+        "missing_attachments": 0,
+        "processing_errors": 0,
+        "vision_errors": 0
+      }
+    },
+    {
+      "case_id": "P02-001-image-absente",
+      "kind": "perturbation",
+      "base": "CLM-SYN-001",
+      "rule": "C-03 : piece referencee introuvable -> revue humaine",
+      "status": "ok",
+      "expected_decision": "undetermined",
+      "expected_routes": [
+        "human_review"
+      ],
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "fraud_score": null,
+      "correct_decision": true,
+      "correct_route": true,
+      "correct": true,
+      "citations_valid": true,
+      "n_citations": 5,
+      "citations_existing": 5,
+      "latency_ms": 12.1,
+      "errors": {
+        "missing_attachments": 1,
+        "processing_errors": 1,
+        "vision_errors": 1
+      }
+    },
+    {
+      "case_id": "P03-001-devis-illisible",
+      "kind": "perturbation",
+      "base": "CLM-SYN-001",
+      "rule": "C-03 : piece illisible -> revue humaine",
+      "status": "ok",
+      "expected_decision": "undetermined",
+      "expected_routes": [
+        "human_review"
+      ],
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "fraud_score": null,
+      "correct_decision": true,
+      "correct_route": true,
+      "correct": true,
+      "citations_valid": true,
+      "n_citations": 3,
+      "citations_existing": 3,
+      "latency_ms": 8.5,
+      "errors": {
+        "missing_attachments": 0,
+        "processing_errors": 1,
+        "vision_errors": 0
+      }
+    },
+    {
+      "case_id": "P04-001-image-corrompue",
+      "kind": "perturbation",
+      "base": "CLM-SYN-001",
+      "rule": "C-03 : image inexploitable -> revue humaine",
+      "status": "ok",
+      "expected_decision": "undetermined",
+      "expected_routes": [
+        "human_review"
+      ],
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "fraud_score": null,
+      "correct_decision": true,
+      "correct_route": true,
+      "correct": true,
+      "citations_valid": true,
+      "n_citations": 5,
+      "citations_existing": 5,
+      "latency_ms": 18.5,
+      "errors": {
+        "missing_attachments": 0,
+        "processing_errors": 1,
+        "vision_errors": 1
+      }
+    },
+    {
+      "case_id": "P05-001-devis-avant-sinistre",
+      "kind": "perturbation",
+      "base": "CLM-SYN-001",
+      "rule": "C-04 : devis anterieur au sinistre -> revue (pas de decision automatique)",
+      "status": "ok",
+      "expected_decision": "undetermined",
+      "expected_routes": [
+        "fraud_review",
+        "human_review"
+      ],
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "medium",
+      "fraud_score": 0.5,
+      "correct_decision": true,
+      "correct_route": true,
+      "correct": true,
+      "citations_valid": true,
+      "n_citations": 6,
+      "citations_existing": 6,
+      "latency_ms": 11.8,
+      "errors": {
+        "missing_attachments": 0,
+        "processing_errors": 0,
+        "vision_errors": 0
+      }
+    },
+    {
+      "case_id": "P06-001-montant-gonfle",
+      "kind": "perturbation",
+      "base": "CLM-SYN-001",
+      "rule": "C-04 : ecart montant declare / devis -> revue",
+      "status": "ok",
+      "expected_decision": "undetermined",
+      "expected_routes": [
+        "fraud_review",
+        "human_review"
+      ],
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "medium",
+      "fraud_score": 0.3,
+      "correct_decision": true,
+      "correct_route": true,
+      "correct": true,
+      "citations_valid": true,
+      "n_citations": 6,
+      "citations_existing": 6,
+      "latency_ms": 11.7,
+      "errors": {
+        "missing_attachments": 0,
+        "processing_errors": 0,
+        "vision_errors": 0
+      }
+    },
+    {
+      "case_id": "P07-001-hors-periode",
+      "kind": "perturbation",
+      "base": "CLM-SYN-001",
+      "rule": "C-01 : sinistre hors periode de validite -> non couvert",
+      "status": "ok",
+      "expected_decision": "not_covered",
+      "expected_routes": [
+        "automatic"
+      ],
+      "decision": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "fraud_score": 0.05,
+      "correct_decision": true,
+      "correct_route": true,
+      "correct": true,
+      "citations_valid": true,
+      "n_citations": 6,
+      "citations_existing": 6,
+      "latency_ms": 11.9,
+      "errors": {
+        "missing_attachments": 0,
+        "processing_errors": 0,
+        "vision_errors": 0
+      }
+    },
+    {
+      "case_id": "P08-001-police-sans-collision",
+      "kind": "perturbation",
+      "base": "CLM-SYN-001",
+      "rule": "C-01 : garantie collision absente de la police -> non couvert",
+      "status": "ok",
+      "expected_decision": "not_covered",
+      "expected_routes": [
+        "automatic"
+      ],
+      "decision": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "fraud_score": 0.05,
+      "correct_decision": true,
+      "correct_route": true,
+      "correct": true,
+      "citations_valid": true,
+      "n_citations": 6,
+      "citations_existing": 6,
+      "latency_ms": 12.1,
+      "errors": {
+        "missing_attachments": 0,
+        "processing_errors": 0,
+        "vision_errors": 0
+      }
+    },
+    {
+      "case_id": "P09-001-type-inconnu",
+      "kind": "perturbation",
+      "base": "CLM-SYN-001",
+      "rule": "Type d'incident hors regles -> revue humaine",
+      "status": "ok",
+      "expected_decision": "undetermined",
+      "expected_routes": [
+        "human_review"
+      ],
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "fraud_score": null,
+      "correct_decision": true,
+      "correct_route": true,
+      "correct": true,
+      "citations_valid": true,
+      "n_citations": 2,
+      "citations_existing": 2,
+      "latency_ms": 11.7,
+      "errors": {
+        "missing_attachments": 0,
+        "processing_errors": 1,
+        "vision_errors": 0
+      }
+    },
+    {
+      "case_id": "P10-003-sans-devis",
+      "kind": "perturbation",
+      "base": "CLM-SYN-003",
+      "rule": "C-03 prime : sans devis, contradiction non evaluable",
+      "status": "ok",
+      "expected_decision": "undetermined",
+      "expected_routes": [
+        "human_review"
+      ],
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_risk": "unknown",
+      "fraud_score": null,
+      "correct_decision": true,
+      "correct_route": true,
+      "correct": true,
+      "citations_valid": true,
+      "n_citations": 3,
+      "citations_existing": 3,
+      "latency_ms": 7.6,
+      "errors": {
+        "missing_attachments": 0,
+        "processing_errors": 0,
+        "vision_errors": 0
+      }
+    },
+    {
+      "case_id": "P11-004-sans-devis",
+      "kind": "perturbation",
+      "base": "CLM-SYN-004",
+      "rule": "C-02 : exclusion panne mecanique, independante du devis",
+      "status": "ok",
+      "expected_decision": "not_covered",
+      "expected_routes": [
+        "automatic"
+      ],
+      "decision": "not_covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "fraud_score": 0.0,
+      "correct_decision": true,
+      "correct_route": true,
+      "correct": true,
+      "citations_valid": true,
+      "n_citations": 4,
+      "citations_existing": 4,
+      "latency_ms": 5.0,
+      "errors": {
+        "missing_attachments": 0,
+        "processing_errors": 0,
+        "vision_errors": 0
+      }
+    },
+    {
+      "case_id": "P12-001-jour-souscription",
+      "kind": "perturbation",
+      "base": "CLM-SYN-001",
+      "rule": "C-01 : dans la periode ; signal faible seul -> pas d'escalade",
+      "status": "ok",
+      "expected_decision": "covered",
+      "expected_routes": [
+        "automatic"
+      ],
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_risk": "low",
+      "fraud_score": 0.15,
+      "correct_decision": true,
+      "correct_route": true,
+      "correct": true,
+      "citations_valid": true,
+      "n_citations": 10,
+      "citations_existing": 10,
+      "latency_ms": 11.5,
+      "errors": {
+        "missing_attachments": 0,
+        "processing_errors": 0,
+        "vision_errors": 0
+      }
+    }
+  ]
+}
