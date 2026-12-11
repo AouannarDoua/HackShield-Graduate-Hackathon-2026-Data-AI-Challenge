@@ -26,10 +26,12 @@ for p in (ROOT, ROOT / "src" / "document_ai"):
 
 import claim_pipeline as cp  # noqa: E402
 from decision_engine import decide_claim  # noqa: E402
+from src.agents.audio_agent import AudioAgent  # noqa: E402
 from src.agents.vision_agent import CONF_THRESHOLD, VisionAgent  # noqa: E402
 from src.evaluation import benchmark as bench  # noqa: E402
 
 SAMPLE_DIR = cp.DATA_DIR.parent / "sample-claim"
+AUDIO_DIR = cp.DATA_DIR.parent / "synthetic-audio"
 ROUTE_LABEL = {"automatic": "Decision automatique", "human_review": "Revue humaine", "fraud_review": "Revue fraude"}
 DECISION_LABEL = {"covered": "Couvert", "not_covered": "Non couvert", "undetermined": "Non determine"}
 
@@ -79,6 +81,15 @@ def vision_agent() -> VisionAgent:
     return VisionAgent()
 
 
+@st.cache_resource
+def audio_agent() -> AudioAgent:
+    """Un seul chargement de Whisper pour toute la session (le pipeline reutilise cet agent)."""
+    return AudioAgent()
+
+
+cp.AudioAgent = audio_agent  # le pipeline appelle AudioAgent() : il recoit l'agent deja charge
+
+
 # ------------------------------------------------------------------ affichage
 def image_html(path: Path, width: int = 360) -> str:
     mime = "image/svg+xml" if path.suffix.lower() == ".svg" else "image/png"
@@ -116,8 +127,11 @@ def show_decision(case: dict, res: dict) -> None:
     c[4].metric("Latence", f"{res['latency_ms']} ms")
 
     ok = d["decision"] == case["expected_decision"] and route in case["expected_routes"]
-    st.caption(f"Attendu ({case['rule']}) : {case['expected_decision']} / {' ou '.join(case['expected_routes'])} - "
-               f"{'conforme' if ok else 'NON conforme'}. L'attendu sert uniquement a comparer, jamais a decider.")
+    if case["expected_decision"] == "-":
+        st.caption("Pas d'attendu fixe pour ce cas : lire les preuves et les signaux ci-dessous.")
+    else:
+        st.caption(f"Attendu ({case['rule']}) : {case['expected_decision']} / {' ou '.join(case['expected_routes'])} - "
+                   f"{'conforme' if ok else 'NON conforme'}. L'attendu sert uniquement a comparer, jamais a decider.")
     st.write(d.get("explanation", ""))
 
     t = st.tabs(["Citations", "Fraude et coherence", "EvidenceStore", "Images", "Erreurs", "JSON"])
@@ -242,9 +256,54 @@ def page_photo() -> None:
         st.json(ev)
 
 
-page = st.sidebar.radio("Vue", ["Dossiers (pipeline complet)", "Photo (Vision Agent)"])
+def page_audio() -> None:
+    st.title("Audio Agent - declaration orale")
+    st.caption("Declarations FICTIVES generees par synthese vocale (data/synthetic-audio/). Transcription Whisper "
+               "locale ; seul le contenu des mots est analyse, jamais le ton ou l'emotion.")
+    manifest_path = AUDIO_DIR / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    items = [i for i in manifest["items"] if (AUDIO_DIR / i["file"]).is_file()]
+    if not items:
+        st.warning("Aucun audio genere : lancez `python -m src.audio.generate_synthetic_audio`.")
+        return
+    labels = [f"{i['file']} - {i['scenario']}" for i in items]
+    item = items[labels.index(st.selectbox("Declaration", labels))]
+    st.audio(str(AUDIO_DIR / item["file"]))
+    if not st.button("Analyser avec le dossier " + item["claim_id"]):
+        return
+    claims = json.loads((cp.DATA_DIR / "claims.json").read_text(encoding="utf-8"))
+    index = next(k for k, c in enumerate(claims) if c["claim_id"] == item["claim_id"])
+    claim = json.loads(json.dumps(claims[index]))
+    claim["attachments"].append(f"../synthetic-audio/{item['file']}")
+    case = {"case_id": f"{item['claim_id']}+audio", "claim": claim, "index": index, "files": {},
+            "expected_decision": "-", "expected_routes": ["-"], "rule": "aucun attendu fixe pour ce cas"}
+    with st.spinner("Transcription et pipeline (le premier appel charge Whisper)..."):
+        res = run_case(case)
+    if res["error"]:
+        st.error(f"Echec du pipeline : {res['error']}")
+        return
+    audio = [e for e in res["store"]["evidences"] if e["source_type"] == "audio"]
+    for e in audio:
+        a = e.get("attributes", {})
+        st.write(f"**{e['evidence_id']}** - statut `{a.get('status')}` - {a.get('method', '-')} - "
+                 f"transcription {a.get('transcription_ms', '-')} ms")
+        if a.get("transcript"):
+            st.info(a["transcript"])
+            st.dataframe(pd.DataFrame([{"fait": k.removeprefix("audio_"), "extrait de l'audio": a.get(k),
+                                        "attendu (manifeste, pour comparer)": item["expected"].get(k)}
+                                       for k in ("audio_incident_date", "audio_incident_type",
+                                                 "audio_amount_eur", "audio_zone")]),
+                         hide_index=True, width='stretch')
+        else:
+            st.warning(e["claim"])
+    show_decision(case, res)
+
+
+page = st.sidebar.radio("Vue", ["Dossiers (pipeline complet)", "Photo (Vision Agent)", "Audio (Audio Agent)"])
 st.sidebar.caption("Equipe OUTLYNX - donnees synthetiques, aucune decision d'assurance reelle.")
 if page.startswith("Dossiers"):
     page_cases()
-else:
+elif page.startswith("Photo"):
     page_photo()
+else:
+    page_audio()

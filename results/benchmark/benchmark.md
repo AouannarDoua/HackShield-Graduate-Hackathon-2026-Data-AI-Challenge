@@ -1,6 +1,6 @@
 # Benchmark du pipeline VeriClaim
 
-Machine : Windows-11-10.0.26300-SP0 | Python 3.12.10 | 2026-12-11 10:36
+Machine : Windows-11-10.0.26300-SP0 | Python 3.12.10 | 2026-12-11 12:34
 
 | Indicateur | Valeur |
 | --- | ---: |
@@ -14,7 +14,7 @@ Machine : Windows-11-10.0.26300-SP0 | Python 3.12.10 | 2026-12-11 10:36
 | decisions_with_invalid_citations | 0 |
 | citations_existing_rate | 1.0 |
 | n_exceptions | 0 |
-| latence moyenne / p95 / max (ms) | 15.0 / 33.7 / 79.2 |
+| latence moyenne / p95 / max (ms) | 15.6 / 36.0 / 84.7 |
 | cout API externe par dossier | 0.0 EUR |
 
 | Cas | Regle attendue | Attendu | Obtenu | Fraude | OK |

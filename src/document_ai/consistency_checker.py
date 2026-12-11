@@ -184,6 +184,11 @@ def build_test_evidence(claim: dict, claims_directory: Path) -> dict:
             report["image_attachments"].append(str(original))
             continue
 
+        if route == "audio_processing":
+            # Analysee par l'Audio Agent (src/agents/audio_agent.py), pas par l'extraction de texte.
+            report.setdefault("audio_attachments", []).append(_repo_relative(original))
+            continue
+
         if route not in {"text_extraction", "pdf_processing"}:
             report["processing_errors"].append({
                 "file": attachment,

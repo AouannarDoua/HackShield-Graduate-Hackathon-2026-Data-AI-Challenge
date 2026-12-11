@@ -31,6 +31,7 @@ W_ESTIMATE_BEFORE_INCIDENT = 0.50   # contradiction factuelle forte : devis ante
 W_AMOUNT_GAP = 0.30                 # ecart materiel montant declare / devis
 W_NATURE_MISMATCH = 0.25            # panne mecanique declaree, devis de carrosserie
 W_INCIDENT_ON_POLICY_START = 0.15   # fraud_oracle : 16.4 % de fraude, IC95 [8.9 ; 28.3] vs 5.99 %
+W_AUDIO_CONTRADICTION = 0.30        # la declaration orale contredit le formulaire (date, type ou montant)
 AMOUNT_GAP_RATIO = 0.30
 NO_COVERAGE_STAKE_FACTOR = 0.12     # 0.7 % (Liability) / 5.99 % (global), fraud_oracle
 THRESHOLD_MEDIUM, THRESHOLD_HIGH = 0.30, 0.60
@@ -189,6 +190,29 @@ class FraudAgent:
                                   [ev_incident, ev_period], W_INCIDENT_ON_POLICY_START,
                                   contradiction=False))
 
+        # --- R5 : la declaration audio (contenu des mots, jamais le ton) contredit le formulaire
+        for ev in idx.evidences:
+            attrs = ev.get("attributes") or {}
+            if ev.get("source_type") != "audio" or attrs.get("status") != "analyzed":
+                continue
+            mismatches, cited = [], [ev["evidence_id"]]
+            audio_date = parse_date(attrs.get("audio_incident_date"))
+            if audio_date and incident_date and audio_date != incident_date:
+                mismatches.append(f"date {audio_date} contre {incident_date}")
+                cited.append(ev_incident)
+            audio_type = attrs.get("audio_incident_type")
+            if audio_type and incident_type and audio_type != incident_type:
+                mismatches.append(f"type '{audio_type}' contre '{incident_type}'")
+                cited.append(ev_type)
+            audio_amount = attrs.get("audio_amount_eur")
+            if audio_amount and declared and abs(float(audio_amount) - float(declared)) / float(declared) > AMOUNT_GAP_RATIO:
+                mismatches.append(f"montant {audio_amount} EUR contre {declared} EUR")
+                cited.append(ev_declared)
+            if mismatches:
+                signals.append(Signal("R5-AUDIO-CONTRADICTOIRE",
+                                      "La declaration audio contredit le formulaire : " + " ; ".join(mismatches) + ".",
+                                      [c for c in dict.fromkeys(cited) if c], W_AUDIO_CONTRADICTION))
+
         # --- Coherence hors fraude : periode de garantie (relevant de la couverture, C-01)
         if incident_date and effective_from and effective_to and not (effective_from <= incident_date <= effective_to):
             issues.append(f"Sinistre du {incident_date} hors de la periode de garantie "
@@ -205,7 +229,7 @@ class FraudAgent:
             if ev["attributes"]["status"] in {"missing", "low_quality", "unsupported_format", "model_unavailable",
                                               "model_error"}:
                 ambiguous = True
-                issues.append(f"Piece image inexploitable ({ev['attributes']['status']}) : {ev['source_ref']} "
+                issues.append(f"Piece {ev.get('source_type', 'image')} inexploitable ({ev['attributes']['status']}) : {ev['source_ref']} "
                               f"({ev['evidence_id']}).")
 
         raw = 1.0

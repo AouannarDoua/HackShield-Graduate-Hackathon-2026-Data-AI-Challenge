@@ -26,6 +26,7 @@ Les identifiants sont libres ; les noms de champs ne le sont pas.
 | `effective_from`, `effective_to`, `deductible_eur` | date ISO, date ISO, nombre | contract | Document Agent / RAG |
 | `coverage`, `incident_covered`, `clause` | liste, booleen, texte | contract | RAG contractuel |
 | `status`, `damage_described`, `visual_extent`... | voir docs/vision_agent.md | image | Vision Agent |
+| `audio_incident_date`, `audio_incident_type`, `audio_amount_eur`, `audio_zone` | date ISO, texte, nombre, texte | audio | Audio Agent |
 
 Exemples complets : `tests/fixtures/evidence_store_CLM-SYN-00X.json`.
 
@@ -52,6 +53,7 @@ preuves des signaux. `tests/test_integration_pipeline.py` verifie les 4 cas de b
 | R2-ECART-MONTANT | ecart montant declare / devis > 30 % | 0.30 | Contradiction materielle (C-04) |
 | R3-NATURE-INCOHERENTE | panne mecanique declaree, devis de carrosserie | 0.25 | Recit et preuves incompatibles (C-04) |
 | R4-SINISTRE-JOUR-SOUSCRIPTION | `incident_date` = `effective_from` | 0.15 | fraud_oracle : 16.4 % de fraude, IC95 % [8.9 ; 28.3] contre 5.99 % |
+| R5-AUDIO-CONTRADICTOIRE | date, type ou montant dits dans la declaration audio != formulaire | 0.30 | Contradiction entre pieces (C-04) ; contenu des mots seulement (docs/audio_agent.md) |
 
 - **Score brut** = 1 - produit(1 - poids) : reste dans [0, 1], chaque signal a une contribution lisible.
 - **Facteur d'enjeu** : si `incident_covered` = false, score = score brut x 0.12. Dans fraud_oracle, une
@@ -60,7 +62,7 @@ preuves des signaux. `tests/test_integration_pipeline.py` verifie les 4 cas de b
 - **Niveaux** : < 0.30 `low`, 0.30-0.60 `medium`, >= 0.60 `high`.
 - **Non evaluable** (`risk_level: unknown`) si la date du sinistre, le montant ou la date du devis manquent
   ou sont illisibles : une piece manquante ne prouve pas la fraude (C-03), le dossier va en revue humaine.
-- **Coherence** : `inconsistent` si une regle de contradiction (R1, R2, R3) se declenche ; R4 n'est pas une
+- **Coherence** : `inconsistent` si une regle de contradiction (R1, R2, R3, R5) se declenche ; R4 n'est pas une
   contradiction entre pieces, il compte dans le score sans rendre le dossier `inconsistent` ; `ambiguous` si une piece manque, si une image
   est inexploitable ou si une image ne montre pas le dommage declare (informatif, sans poids : l'image peut
   ne pas cadrer la zone) ; sinon `consistent`. Une periode de garantie depassee est signalee comme question

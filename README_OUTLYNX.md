@@ -24,7 +24,8 @@ Le kit du hackathon reste disponible : [BRIEF.md](BRIEF.md), [ARCHITECTURE.md](A
 | Latence par dossier (pipeline complet, 16 cas) | moyenne 15 ms, p95 34 ms (CPU, images SVG) | `results/benchmark/benchmark.md` |
 | Latence Vision Agent sur photo reelle | moyenne 30 ms, p95 45 ms (RTX A3000) ; demarrage a froid 5,1 s | `results/vision/latency_*.json` |
 | Cout | 0 EUR par dossier : aucune API payante, tout tourne en local | |
-| Tests automatises | 112 tests (`pytest`) | |
+| Audio Agent (Whisper small local, 3 declarations fictives) | WER 0,0 ; faits extraits 12/12 ; 2,3 s par clip sur CPU (voix de synthese claire, non representatif d'appels reels) | [docs/audio_agent.md](docs/audio_agent.md) |
+| Tests automatises | 127 tests (`pytest`) | |
 
 Limite principale : les 16 cas derivent des 4 cas de developpement. Ils mesurent la robustesse aux pannes et
 aux contradictions, **pas la generalisation** a de vrais dossiers (voir [Limites](#limites)).
@@ -76,7 +77,11 @@ python -m pytest -q
 # 4. Interface de demonstration (navigateur, http://localhost:8501)
 streamlit run app/streamlit_app.py
 
-# 5. Agents seuls
+# 5. Audio : generer les declarations fictives (Windows) puis evaluer la transcription
+python -m src.audio.generate_synthetic_audio
+python -m src.evaluation.audio_eval
+
+# 6. Agents seuls
 python -m src.agents.vision_agent --claim data/synthetic-dataset/claims.json --claim-id CLM-SYN-001
 python -m src.agents.fraud_agent tests/fixtures/evidence_store_CLM-SYN-003.json
 python -m src.vision.evaluate          # re-evaluation YOLO (necessite VehiDE en local)
@@ -98,6 +103,7 @@ claim.json + pieces jointes
         |-- Formulaire          -> form_extractor              (preuves ev-form-*)
         |-- Devis PDF / OCR      -> text_extractor, information_extractor (ev-document-*)
         |-- Photos              -> Vision Agent, YOLO26s-seg  (ev-image-*)
+        |-- Declaration audio   -> Audio Agent, Whisper       (ev-audio-*)
         |-- Police              -> policy_extractor           (ev-policy-*)
         v
   EvidenceStore  (contracts/evidence-store.schema.json, valide a chaque etape)
@@ -120,13 +126,14 @@ claim.json + pieces jointes
 | Extraction formulaire et devis | deterministe (OCR probabiliste si PDF scanne) | `src/document_ai/` |
 | Vision Agent | **probabiliste** (YOLO), seuil 0.29, etats d'erreur explicites | [docs/vision_agent.md](docs/vision_agent.md) |
 | RAG contractuel | BM25 deterministe ; dense, reranker et NLI probabilistes (option) | `src/document_ai/contract_rag*.py` |
+| Audio Agent | **probabiliste** (Whisper) pour la transcription ; extraction des faits par regles ; jamais le ton ni l'emotion | [docs/audio_agent.md](docs/audio_agent.md) |
 | Fraud Agent | deterministe : regles ponderees, pas de modele ML (justifie par benchmark) | [docs/fraud_agent.md](docs/fraud_agent.md) |
 | Validateur de citations | deterministe, rejette toute citation absente | `src/document_ai/citation_validator.py` |
 
 ### Cas obligatoirement transmis a un humain
 
 - piece manquante, illisible, corrompue ou image inexploitable (C-03) ;
-- contradiction entre pieces : devis anterieur au sinistre, ecart de montant > 30 %, nature incoherente (C-04) ;
+- contradiction entre pieces : devis anterieur au sinistre, ecart de montant > 30 %, nature incoherente, declaration audio contraire au formulaire (C-04) ;
 - risque de fraude `medium` (revue humaine) ou `high` (revue fraude) ;
 - type d'incident hors des regles du contrat ;
 - toute decision dont une citation est invalide.
@@ -165,12 +172,13 @@ niveaux qui echoue en mode ferme.
 ## Structure du depot
 
 ```text
-src/agents/        Vision Agent, Fraud Agent
+src/agents/        Vision Agent, Audio Agent, Fraud Agent
+src/audio/         generation des declarations audio fictives (synthese vocale)
 src/vision/        conversion VehiDE -> YOLO, evaluation du modele
 src/document_ai/   extraction, RAG contractuel, validateurs, orchestrateur, moteur de decision
 src/evaluation/    benchmark du pipeline complet (cas officiels + perturbations)
 app/               interface Streamlit branchee sur le pipeline reel
-tests/             112 tests (agents, RAG, validateurs, integration, perturbations, arbitre aveugle)
+tests/             127 tests (agents, RAG, validateurs, integration, perturbations, arbitre aveugle)
 notebooks/         exploration VehiDE et benchmark fraude (sorties sans photo)
 docs/              choix techniques, resultats et limites par composant
 results/           decisions, EvidenceStores, benchmark, metriques vision (JSON, sans image)
@@ -185,6 +193,8 @@ contracts/         schema officiel de l'EvidenceStore
 | VehiDE (Kaggle) | entrainement et validation du modele de vision | Apache 2.0 (indiquee sur la page) |
 | Vehicle Insurance Claim Fraud Detection (Kaggle) | benchmark fraude, calibrage de R4 | CC0 (indiquee sur la page) |
 | Ultralytics YOLO26 | detection et segmentation | AGPL-3.0 |
+| Whisper (OpenAI) via faster-whisper | transcription des declarations audio | MIT |
+| `data/synthetic-audio` | declarations fictives en voix de synthese Windows | generees par l'equipe |
 
 Les datasets ne sont **jamais** dans le depot (`.gitignore`) : chacun les telecharge localement
 (`data/vehide/README.md`). Les photos VehiDE contiennent des plaques reelles : aucune image n'est commitee et les
@@ -199,7 +209,8 @@ sorties du notebook VehiDE sont effacees. Aucune cle API n'est utilisee.
   aux images SVG du kit, analysees par leurs metadonnees (`model_prediction: false`).
 - Les poids des regles de fraude R1 a R3 sont fixes par jugement metier, sans donnees etiquetees au format VeriClaim ;
   pas d'historique client.
-- Non realise : modalite audio, saisie de la decision par l'humain dans l'interface, lettre de sortie generee.
+- Audio : 3 declarations fictives en voix de synthese claire ; aucune mesure sur de vraies declarations.
+- Non realise : saisie de la decision par l'humain dans l'interface, lettre de sortie generee.
   L'interface Streamlit affiche dossiers, preuves, scores et decisions, mais un humain ne peut pas encore y trancher.
 
 ## Equipe OUTLYNX

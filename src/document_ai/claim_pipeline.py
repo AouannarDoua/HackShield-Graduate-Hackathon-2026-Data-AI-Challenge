@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.agents.audio_agent import AudioAgent, audio_refs_from_claim
 from src.agents.fraud_agent import FraudAgent
 from src.agents.vision_agent import (
     VisionAgent,
@@ -351,6 +352,34 @@ def build_claim_evidence_store(
     report["vision_errors"] = report["vision"]["errors"]
     report["vision_latency_ms"] = report["vision"]["latency_ms"]
 
+    # --------------------------------------------------------
+    # 2b. AUDIO AGENT: SPOKEN STATEMENT (content of the words only)
+    # --------------------------------------------------------
+
+    audio_refs = audio_refs_from_claim(claim)
+    report["audio"] = {"files": audio_refs, "latency_ms": 0, "errors": []}
+
+    if audio_refs:
+        try:
+            audio_result = AudioAgent().analyze(
+                claim_id=claim["claim_id"],
+                audio_refs=audio_refs,
+                base_dir=DATA_DIR,
+            )
+            claim_evidences.extend(audio_result.evidences)
+            report["audio"]["latency_ms"] = audio_result.latency_ms
+            report["audio"]["errors"] = audio_result.errors
+            for error in audio_result.errors:
+                report["processing_errors"].append({
+                    "file": error.get("source_ref", "audio"),
+                    "code": error.get("code", "audio_error"),
+                    "message": error.get("detail", "Audio analysis failed"),
+                })
+        except Exception as exc:
+            error = {"file": "audio_agent", "code": "audio_agent_failure", "message": f"{type(exc).__name__}: {exc}"}
+            report["audio"]["errors"].append(error)
+            report["processing_errors"].append(error)
+
 
     # --------------------------------------------------------
     # 3. LOAD POLICY INFORMATION
@@ -582,6 +611,32 @@ def build_claim_evidence_store(
         document_consistency,
         fraud_consistency,
     )
+
+    # --------------------------------------------------------
+    # 13. CONTRADICTIONS FOUND ONLY BY THE FRAUD AGENT
+    # --------------------------------------------------------
+    # A contradiction seen by the Fraud Agent but not by the document
+    # checks (e.g. the audio statement against the form) leads the
+    # decision engine to cite C-04: retrieve it so the citation is valid.
+
+    present = {e["evidence_id"] for e in store["evidences"]}
+    fraud_contradiction = (
+        store["fraud"].get("risk_level") in {"medium", "high"}
+        or store["consistency"].get("status") == "inconsistent"
+    )
+    if fraud_contradiction and "ev-contract-c-04" not in present:
+        extra_clauses = retrieve_clauses_with_relationships(
+            query="collision fraud contradictions",
+            contract_path=str(CONTRACT_PATH),
+            top_k=2,
+        )
+        for evidence in build_relationship_aware_contract_evidence(extra_clauses, str(CONTRACT_PATH)):
+            if evidence["evidence_id"] not in present:
+                store["evidences"].append(evidence)
+                present.add(evidence["evidence_id"])
+        retrieved_clauses = list(retrieved_clauses) + [
+            c for c in extra_clauses if c not in retrieved_clauses
+        ]
 
     return store, report, retrieved_clauses
 

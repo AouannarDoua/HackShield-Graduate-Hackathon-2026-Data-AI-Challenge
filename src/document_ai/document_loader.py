@@ -12,7 +12,12 @@ SUPPORTED_FORMATS = {
     ".jpg": "image",
     ".jpeg": "image",
     ".svg": "image",
-    ".webp": "image"
+    ".webp": "image",
+    ".wav": "audio",
+    ".mp3": "audio",
+    ".m4a": "audio",
+    ".flac": "audio",
+    ".ogg": "audio"
 }
 
 
@@ -22,7 +27,8 @@ PROCESSING_ROUTES = {
     "text": "text_extraction",
     "markdown": "text_extraction",
     "pdf": "pdf_processing",
-    "image": "image_processing"
+    "image": "image_processing",
+    "audio": "audio_processing"
 }
 
 

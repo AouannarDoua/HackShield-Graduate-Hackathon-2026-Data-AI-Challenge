@@ -1,0 +1,41 @@
+{
+  "description": "Déclarations audio FICTIVES, générées par synthèse vocale (voix Windows Microsoft Hortense) avec src/audio/generate_synthetic_audio.py. Aucune vraie voix, aucune donnée personnelle. Le texte et les faits attendus servent uniquement à évaluer la transcription et l'extraction, jamais à décider.",
+  "items": [
+    {
+      "file": "CLM-SYN-001-coherent.wav",
+      "claim_id": "CLM-SYN-001",
+      "scenario": "déclaration cohérente avec le formulaire",
+      "text": "Bonjour, je souhaite déclarer un sinistre. Le 17 novembre 2026, j'ai eu un accrochage en me garant sur un parking. L'aile avant gauche et la portière avant gauche sont abîmées. Le garage estime la réparation à 1850 euros.",
+      "expected": {
+        "audio_incident_date": "2026-11-17",
+        "audio_incident_type": "collision",
+        "audio_amount_eur": 1850.0,
+        "audio_zone": "aile avant gauche"
+      }
+    },
+    {
+      "file": "CLM-SYN-001-contradictoire.wav",
+      "claim_id": "CLM-SYN-001",
+      "scenario": "la date dite à l'oral contredit le formulaire (2 novembre contre 17 novembre)",
+      "text": "Bonjour. Le 2 novembre 2026, ma voiture a été accrochée sur un parking. L'aile avant gauche est abîmée. Le garage estime la réparation à 1850 euros.",
+      "expected": {
+        "audio_incident_date": "2026-11-02",
+        "audio_incident_type": "collision",
+        "audio_amount_eur": 1850.0,
+        "audio_zone": "aile avant gauche"
+      }
+    },
+    {
+      "file": "CLM-SYN-004-panne.wav",
+      "claim_id": "CLM-SYN-004",
+      "scenario": "panne mécanique, cohérente avec le formulaire",
+      "text": "Bonjour. Le 28 novembre 2026, ma voiture est tombée en panne sur la route, le moteur ne démarre plus. Le dépanneur parle d'environ 3100 euros.",
+      "expected": {
+        "audio_incident_date": "2026-11-28",
+        "audio_incident_type": "mechanical_failure",
+        "audio_amount_eur": 3100.0,
+        "audio_zone": null
+      }
+    }
+  ]
+}

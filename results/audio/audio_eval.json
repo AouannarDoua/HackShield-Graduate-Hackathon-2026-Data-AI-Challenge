@@ -1,0 +1,114 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "model": "small",
+    "device": "cpu",
+    "compute_type": "int8",
+    "date": "2026-12-11 12:34"
+  },
+  "summary": {
+    "n_audios": 3,
+    "n_analyzed": 3,
+    "mean_wer": 0.0,
+    "field_exact_match": 1.0,
+    "field_exact_match_by_field": {
+      "audio_incident_date": 1.0,
+      "audio_incident_type": 1.0,
+      "audio_amount_eur": 1.0,
+      "audio_zone": 1.0
+    },
+    "mean_latency_ms": 2287.0,
+    "model_load_s": 5.86
+  },
+  "audios": [
+    {
+      "file": "CLM-SYN-001-coherent.wav",
+      "status": "analyzed",
+      "latency_ms": 3299.5,
+      "wer": 0.0,
+      "transcript": "Bonjour, je souhaite déclarer un sinistre. Le 17 novembre 2026, j'ai eu un accrochage en me garant sur un parking. L'aile avant gauche et la portière avant gauche sont abîmées. Le garage estime la réparation à 1850 euros.",
+      "fields": {
+        "audio_incident_date": {
+          "expected": "2026-11-17",
+          "extracted": "2026-11-17",
+          "exact": true
+        },
+        "audio_incident_type": {
+          "expected": "collision",
+          "extracted": "collision",
+          "exact": true
+        },
+        "audio_amount_eur": {
+          "expected": 1850.0,
+          "extracted": 1850.0,
+          "exact": true
+        },
+        "audio_zone": {
+          "expected": "aile avant gauche",
+          "extracted": "aile avant gauche",
+          "exact": true
+        }
+      }
+    },
+    {
+      "file": "CLM-SYN-001-contradictoire.wav",
+      "status": "analyzed",
+      "latency_ms": 1847.4,
+      "wer": 0.0,
+      "transcript": "Bonjour. Le 2 novembre 2026, ma voiture a été accrochée sur un parking. L'aile avant gauche est abîmée. Le garage estime la réparation à 1850 euros.",
+      "fields": {
+        "audio_incident_date": {
+          "expected": "2026-11-02",
+          "extracted": "2026-11-02",
+          "exact": true
+        },
+        "audio_incident_type": {
+          "expected": "collision",
+          "extracted": "collision",
+          "exact": true
+        },
+        "audio_amount_eur": {
+          "expected": 1850.0,
+          "extracted": 1850.0,
+          "exact": true
+        },
+        "audio_zone": {
+          "expected": "aile avant gauche",
+          "extracted": "aile avant gauche",
+          "exact": true
+        }
+      }
+    },
+    {
+      "file": "CLM-SYN-004-panne.wav",
+      "status": "analyzed",
+      "latency_ms": 1714.1,
+      "wer": 0.0,
+      "transcript": "Bonjour. Le 28 novembre 2026, ma voiture est tombée en panne sur la route, le moteur ne démarre plus. Le dépanneur parle d'environ 3100 euros.",
+      "fields": {
+        "audio_incident_date": {
+          "expected": "2026-11-28",
+          "extracted": "2026-11-28",
+          "exact": true
+        },
+        "audio_incident_type": {
+          "expected": "mechanical_failure",
+          "extracted": "mechanical_failure",
+          "exact": true
+        },
+        "audio_amount_eur": {
+          "expected": 3100.0,
+          "extracted": 3100.0,
+          "exact": true
+        },
+        "audio_zone": {
+          "expected": null,
+          "extracted": null,
+          "exact": true
+        }
+      }
+    }
+  ],
+  "limits": "3 audios fictifs, voix de synthese claire, sans bruit : ne mesure pas une vraie declaration."
+}

@@ -183,6 +183,54 @@
                 "relationship_depth": 0,
                 "relationship_links": []
             }
+        },
+        {
+            "evidence_id": "ev-contract-c-01",
+            "source_type": "contract",
+            "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-01",
+            "claim": "C-01 - Collision damage: Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+            "confidence": 1.0,
+            "attributes": {
+                "clause_id": "C-01",
+                "title": "Collision damage",
+                "retrieval_score": 0.008064516129032258,
+                "retrieval_method": "bm25_ranked",
+                "section_path": [
+                    "Synthetic Auto Policy"
+                ],
+                "source_start_line": 3,
+                "source_end_line": 6,
+                "bm25_score": 2.4209339026282435,
+                "bm25_rank": 2,
+                "hybrid_score": 0.008064516129032258,
+                "retrieval_role": "direct",
+                "relationship_depth": 0,
+                "relationship_links": []
+            }
+        },
+        {
+            "evidence_id": "ev-contract-c-04",
+            "source_type": "contract",
+            "source_ref": "data/synthetic-dataset/contracts/auto-policy-synthetic.md#C-04",
+            "claim": "C-04 - Fraud review: Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+            "confidence": 1.0,
+            "attributes": {
+                "clause_id": "C-04",
+                "title": "Fraud review",
+                "retrieval_score": 0.00819672131147541,
+                "retrieval_method": "bm25_ranked",
+                "section_path": [
+                    "Synthetic Auto Policy"
+                ],
+                "source_start_line": 15,
+                "source_end_line": 18,
+                "bm25_score": 3.5447543339556837,
+                "bm25_rank": 1,
+                "hybrid_score": 0.00819672131147541,
+                "retrieval_role": "direct",
+                "relationship_depth": 0,
+                "relationship_links": []
+            }
         }
     ],
     "fraud": {
