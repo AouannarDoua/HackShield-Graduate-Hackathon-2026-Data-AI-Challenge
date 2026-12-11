@@ -1,7 +1,7 @@
 """Interface de demonstration VeriClaim (equipe OUTLYNX).
 
 Tout ce qui s'affiche vient du vrai pipeline (claim_pipeline + decision_engine) ou du vrai modele YOLO :
-aucune prediction, aucun score et aucune decision ne sont simules ou codes en dur.
+aucune prediction, aucun score et aucune decision ne sont simules ou codes en dur. Le projet de lettre est genere a partir de la decision reelle et reste soumis a validation humaine.
 
 Lancer depuis la racine du depot :
     streamlit run app/streamlit_app.py
@@ -26,6 +26,7 @@ for p in (ROOT, ROOT / "src" / "document_ai"):
 
 import claim_pipeline as cp  # noqa: E402
 from decision_engine import decide_claim  # noqa: E402
+from letter_generator import generate_claim_letter  # noqa: E402
 from src.agents.audio_agent import AudioAgent  # noqa: E402
 from src.agents.vision_agent import CONF_THRESHOLD, VisionAgent  # noqa: E402
 from src.evaluation import benchmark as bench  # noqa: E402
@@ -134,7 +135,15 @@ def show_decision(case: dict, res: dict) -> None:
                    f"{'conforme' if ok else 'NON conforme'}. L'attendu sert uniquement a comparer, jamais a decider.")
     st.write(d.get("explanation", ""))
 
-    t = st.tabs(["Citations", "Fraude et coherence", "EvidenceStore", "Images", "Erreurs", "JSON"])
+    t = st.tabs([
+        "Citations",
+        "Fraude et coherence",
+        "EvidenceStore",
+        "Images",
+        "Erreurs",
+        "JSON",
+        "Projet de lettre",
+    ])
 
     evidences = {e["evidence_id"]: e for e in store["evidences"]}
     with t[0]:
@@ -201,6 +210,30 @@ def show_decision(case: dict, res: dict) -> None:
                            file_name=f"{case['case_id']}-decision.json")
         st.json(d, expanded=False)
         st.json(store, expanded=False)
+
+    with t[6]:
+        letter = generate_claim_letter(d, case.get("claim"))
+
+        st.subheader("Projet de lettre de règlement")
+        st.warning(
+            "Projet automatique à vérifier et valider par un gestionnaire avant tout envoi. "
+            "Aucune communication à l'assuré n'est effectuée par cette interface."
+        )
+
+        st.text_area(
+            "Contenu du courrier",
+            value=letter,
+            height=430,
+            key=f"claim_letter_{case['case_id']}",
+        )
+
+        st.download_button(
+            label="Télécharger le projet de lettre (.txt)",
+            data=letter.encode("utf-8"),
+            file_name=f"{case['case_id']}-projet-lettre.txt",
+            mime="text/plain",
+            key=f"download_letter_{case['case_id']}",
+        )
 
 
 def page_cases() -> None:
